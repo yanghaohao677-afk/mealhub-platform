@@ -45,7 +45,7 @@ public class EmployeeController {
     @PostMapping("/login")
     @ApiOperation(value = "员工登录")
     public Result<EmployeeLoginVO> login(@RequestBody EmployeeLoginDTO employeeLoginDTO) {
-        log.info("员工登录：{}", employeeLoginDTO);
+        log.info("员工登录：{}", employeeLoginDTO.getUsername());
 
         Employee employee = employeeService.login(employeeLoginDTO);
 
@@ -98,7 +98,7 @@ public class EmployeeController {
     @PutMapping("/editPassword")
     @ApiOperation(value = "修改密码")
     public Result<?> editPassword(@RequestBody PasswordEditDTO passwordEditDTO) {
-        log.info("修改密码：{}", passwordEditDTO);
+        log.info("修改密码请求");
         employeeService.editPassword(passwordEditDTO);
         return Result.success();
     }

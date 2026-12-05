@@ -2,6 +2,8 @@ server:
   port: 8080
 
 spring:
+  application:
+    name: mealhub-platform
   profiles:
     active: dev
   main:
@@ -13,15 +15,15 @@ spring:
       max-request-size: 5MB
   datasource:
     druid:
-      driver-class-name: ${sky.datasource.driver-class-name}
-      url: jdbc:mysql://${sky.datasource.host}:${sky.datasource.port}/${sky.datasource.database}?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
-      username: ${sky.datasource.username}
-      password: ${sky.datasource.password}
+      driver-class-name: ${mealhub.datasource.driver-class-name}
+      url: jdbc:mysql://${mealhub.datasource.host}:${mealhub.datasource.port}/${mealhub.datasource.database}?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+      username: ${mealhub.datasource.username}
+      password: ${mealhub.datasource.password}
   redis:
-    host: ${sky.redis.host}
-    port: ${sky.redis.port}
-    password: ${sky.redis.password}
-    database: ${sky.redis.database}
+    host: ${mealhub.redis.host}
+    port: ${mealhub.redis.port}
+    password: ${mealhub.redis.password}
+    database: ${mealhub.redis.database}
 
 mybatis:
   #mapper配置文件
@@ -39,38 +41,38 @@ logging:
         service: info
         controller: info
 
-sky:
+mealhub:
   jwt:
-    # 设置jwt签名加密时使用的秘钥（可用环境变量覆盖；保留课件默认值以不影响本地启动）
-    admin-secret-key: ${SKY_JWT_ADMIN_SECRET_KEY:itcast}
+    # JWT 密钥仅通过环境变量注入；未配置或长度不足时应用启动失败（HS256 要求至少 32 字节）
+    admin-secret-key: ${MEALHUB_JWT_ADMIN_SECRET_KEY:}
     # 设置jwt过期时间
     admin-ttl: 7200000
     # 设置前端传递过来的令牌名称
     admin-token-name: token
-    user-secret-key: ${SKY_JWT_USER_SECRET_KEY:itheima}
+    user-secret-key: ${MEALHUB_JWT_USER_SECRET_KEY:}
     user-ttl: 7200000
     user-token-name: authentication
   alioss:
-    # 换用自己的 OSS 时只需覆盖这两个环境变量，无需改代码
-    endpoint: ${SKY_OSS_ENDPOINT:oss-cn-beijing.aliyuncs.com}
+    # 换用自己的 OSS 时只需覆盖这些环境变量，无需改代码
+    endpoint: ${MEALHUB_OSS_ENDPOINT:oss-cn-beijing.aliyuncs.com}
     # 敏感值只走环境变量，空默认值仅用于保证未配置时占位符可解析（clone 能启动）
-    access-key-id: ${SKY_OSS_AK_ID:}
-    access-key-secret: ${SKY_OSS_AK_SECRET:}
-    bucket-name: ${SKY_OSS_BUCKET:sky-take-out-v2-img}
+    access-key-id: ${MEALHUB_OSS_AK_ID:}
+    access-key-secret: ${MEALHUB_OSS_AK_SECRET:}
+    bucket-name: ${MEALHUB_OSS_BUCKET:sky-take-out-v2-img}
   wechat:
-    appid: ${SKY_WECHAT_APPID:}
-    secret: ${SKY_WECHAT_SECRET:}
+    appid: ${MEALHUB_WECHAT_APPID:}
+    secret: ${MEALHUB_WECHAT_SECRET:}
     # C端微信登录 mock 开关：true 时跳过 jscode2session 调用，便于无小程序环境下跑通下单链路
-    mock-login: ${SKY_WECHAT_MOCK_LOGIN:false}
-    mchid: ${sky.wechat.mchid}
-    mchSerialNo: ${sky.wechat.mchSerialNo}
-    privateKeyFilePath: ${sky.wechat.privateKeyFilePath}
-    apiV3Key: ${sky.wechat.apiV3Key}
-    weChatPayCertFilePath: ${sky.wechat.weChatPayCertFilePath}
-    notifyUrl: ${sky.wechat.notifyUrl}
-    refundNotifyUrl: ${sky.wechat.refundNotifyUrl}
+    mock-login: ${MEALHUB_WECHAT_MOCK_LOGIN:false}
+    mchid: ${mealhub.wechat.mchid}
+    mchSerialNo: ${mealhub.wechat.mchSerialNo}
+    privateKeyFilePath: ${mealhub.wechat.privateKeyFilePath}
+    apiV3Key: ${mealhub.wechat.apiV3Key}
+    weChatPayCertFilePath: ${mealhub.wechat.weChatPayCertFilePath}
+    notifyUrl: ${mealhub.wechat.notifyUrl}
+    refundNotifyUrl: ${mealhub.wechat.refundNotifyUrl}
   shop:
     address: 北京市海淀区上地十街10号
     max-delivery-distance: 500000
   baidu:
-    ak: ${SKY_BAIDU_AK:}
+    ak: ${MEALHUB_BAIDU_AK:}

@@ -32,7 +32,7 @@ public class UserServiceImpl implements UserService {
     private UserMapper userMapper;
 
     //本地开发/演示开关：未配置小程序 appid/secret 时置为 true，跳过调用微信服务
-    @Value("${sky.wechat.mock-login:false}")
+    @Value("${mealhub.wechat.mock-login:false}")
     private boolean mockLogin;
 
     /**
@@ -68,14 +68,14 @@ public class UserServiceImpl implements UserService {
     /**
      * 本地开发/演示用的 mock openid：按前端传入的 code 派生一个稳定 openid，
      * 使同一个 code 反复登录时命中同一个用户，从而可在无小程序环境下跑通 C 端链路。
-     * 生产环境必须保持 sky.wechat.mock-login=false。
+     * 生产环境必须保持 mealhub.wechat.mock-login=false。
      * @param code
      * @return
      */
     private String getMockOpenid(String code) {
         String suffix = (code == null || code.isEmpty()) ? "default" : code;
         String openid = "mock-openid-" + suffix;
-        log.warn("微信登录处于 mock 模式（sky.wechat.mock-login=true），已跳过 jscode2session 调用，openid：{}", openid);
+        log.warn("微信登录处于 mock 模式（mealhub.wechat.mock-login=true），已跳过 jscode2session 调用，openid：{}", openid);
         return openid;
     }
 

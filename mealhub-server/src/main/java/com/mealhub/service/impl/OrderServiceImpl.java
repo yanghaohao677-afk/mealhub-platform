@@ -70,11 +70,11 @@ public class OrderServiceImpl implements OrderService {
     private OrderTimeoutDelayQueue orderTimeoutDelayQueue;
     @Autowired
     private WebSocketServer webSocketServer;
-    @Value("${sky.shop.address}")
+    @Value("${mealhub.shop.address}")
     private String shopAddress;
-    @Value("${sky.shop.max-delivery-distance}")
+    @Value("${mealhub.shop.max-delivery-distance}")
     private Integer maxDeliveryDistance;
-    @Value("${sky.baidu.ak}")
+    @Value("${mealhub.baidu.ak}")
     private String ak;
 
     //存放会话对象（并发连接/断开 + 群发遍历，必须用线程安全的 Map）
@@ -518,7 +518,7 @@ public class OrderServiceImpl implements OrderService {
     private void checkOutOfRange(String address) {
         //未配置百度地图 AK 时（本地开发/演示环境）跳过配送范围校验，否则地址解析必然失败会阻断下单链路
         if (ak == null || ak.isEmpty()) {
-            log.warn("未配置 sky.baidu.ak，跳过配送范围校验，收货地址：{}", address);
+            log.warn("未配置 mealhub.baidu.ak，跳过配送范围校验，收货地址：{}", address);
             return;
         }
 

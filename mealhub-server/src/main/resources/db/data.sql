@@ -9,8 +9,8 @@
 --   user / address_book / orders / order_detail / shopping_cart
 -- ============================================================
 
-CREATE DATABASE IF NOT EXISTS `sky_take_out_v2` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE `sky_take_out_v2`;
+CREATE DATABASE IF NOT EXISTS `mealhub` DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+USE `mealhub`;
 
 -- 初始管理员账号: admin / 123456
 -- password = MD5('123456'), 与 PasswordConstant 及员工登录校验逻辑一致
