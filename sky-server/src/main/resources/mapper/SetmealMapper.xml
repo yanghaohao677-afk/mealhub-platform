@@ -1,0 +1,106 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.SetmealMapper">
+    <update id="update">
+        UPDATE setmeal
+        <set>
+            <if test="name != null and name != ''">
+                name = #{name},
+            </if>
+            <if test="categoryId != null">
+                category_id = #{categoryId},
+            </if>
+            <if test="price != null">
+                price = #{price},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="description != null and description != ''">
+                description = #{description},
+            </if>
+            <if test="image != null and image != ''">
+                image = #{image},
+            </if>
+            update_time = #{updateTime},
+            update_user = #{updateUser}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <delete id="deleteSetmeals">
+        DELETE FROM setmeal
+        WHERE id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <delete id="deleteSetmealDishes">
+        DELETE FROM setmeal_dish
+        WHERE setmeal_id IN
+        <foreach item="id" collection="ids" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+
+    <select id="pageQuery" resultType="com.sky.vo.SetmealVO">
+        SELECT s.id, s.name, s.category_id, s.price, s.status, s.description, s.image, s.update_time, c.name AS categoryName
+        FROM setmeal s
+        LEFT JOIN category c ON c.id = s.category_id
+        <where>
+            <if test="name != null and name != ''">
+                AND s.name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="categoryId != null">
+                AND s.category_id = #{categoryId}
+            </if>
+            <if test="status != null">
+                AND s.status = #{status}
+            </if>
+        </where>
+        ORDER BY s.id DESC
+    </select>
+    <select id="getById" resultType="com.sky.vo.SetmealVO">
+        SELECT s.id, s.name, s.category_id, s.price, s.status, s.description, s.image, s.update_time, c.name AS categoryName
+        FROM setmeal s
+        LEFT JOIN category c ON c.id = s.category_id
+        WHERE s.id = #{id}
+    </select>
+
+    <select id="getSetmealDishes" resultType="com.sky.entity.SetmealDish">
+        SELECT s.id, s.setmeal_id, s.dish_id, s.name, s.price, s.copies
+        FROM setmeal_dish s
+        WHERE s.setmeal_id = #{setmealId}
+    </select>
+
+    <select id="getByDishId" resultType="com.sky.entity.Setmeal">
+        SELECT s.id, s.name, s.category_id, s.price, s.status, s.description, s.image, s.update_time, s.update_user
+        FROM setmeal s JOIN setmeal_dish sd ON s.id = sd.setmeal_id
+        WHERE sd.dish_id = #{dishId}
+    </select>
+
+    <select id="list" parameterType="Setmeal" resultType="Setmeal">
+        select * from setmeal
+        <where>
+            <if test="name != null">
+                and name like concat('%',#{name},'%')
+            </if>
+            <if test="categoryId != null">
+                and category_id = #{categoryId}
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+    </select>
+
+    <select id="getDishItemBySetmealId" resultType="com.sky.vo.DishItemVO">
+        SELECT sd.name, sd.copies, d.image, d.description
+        FROM setmeal_dish sd
+        LEFT JOIN dish d ON sd.dish_id = d.id
+        WHERE sd.setmeal_id = #{id}
+          AND d.status = 1
+    </select>
+</mapper>

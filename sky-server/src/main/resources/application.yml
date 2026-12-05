@@ -1,0 +1,76 @@
+server:
+  port: 8080
+
+spring:
+  profiles:
+    active: dev
+  main:
+    allow-circular-references: true
+  servlet:
+    multipart:
+      #与接口文档"图片不超过2M"对齐，默认 1MB 会把合规图片挡在方法之外
+      max-file-size: 2MB
+      max-request-size: 5MB
+  datasource:
+    druid:
+      driver-class-name: ${sky.datasource.driver-class-name}
+      url: jdbc:mysql://${sky.datasource.host}:${sky.datasource.port}/${sky.datasource.database}?serverTimezone=Asia/Shanghai&useUnicode=true&characterEncoding=utf-8&zeroDateTimeBehavior=convertToNull&useSSL=false&allowPublicKeyRetrieval=true
+      username: ${sky.datasource.username}
+      password: ${sky.datasource.password}
+  redis:
+    host: ${sky.redis.host}
+    port: ${sky.redis.port}
+    password: ${sky.redis.password}
+    database: ${sky.redis.database}
+
+mybatis:
+  #mapper配置文件
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: com.sky.entity
+  configuration:
+    #开启驼峰命名
+    map-underscore-to-camel-case: true
+
+logging:
+  level:
+    com:
+      sky:
+        mapper: debug
+        service: info
+        controller: info
+
+sky:
+  jwt:
+    # 设置jwt签名加密时使用的秘钥（可用环境变量覆盖；保留课件默认值以不影响本地启动）
+    admin-secret-key: ${SKY_JWT_ADMIN_SECRET_KEY:itcast}
+    # 设置jwt过期时间
+    admin-ttl: 7200000
+    # 设置前端传递过来的令牌名称
+    admin-token-name: token
+    user-secret-key: ${SKY_JWT_USER_SECRET_KEY:itheima}
+    user-ttl: 7200000
+    user-token-name: authentication
+  alioss:
+    # 换用自己的 OSS 时只需覆盖这两个环境变量，无需改代码
+    endpoint: ${SKY_OSS_ENDPOINT:oss-cn-beijing.aliyuncs.com}
+    # 敏感值只走环境变量，空默认值仅用于保证未配置时占位符可解析（clone 能启动）
+    access-key-id: ${SKY_OSS_AK_ID:}
+    access-key-secret: ${SKY_OSS_AK_SECRET:}
+    bucket-name: ${SKY_OSS_BUCKET:sky-take-out-v2-img}
+  wechat:
+    appid: ${SKY_WECHAT_APPID:}
+    secret: ${SKY_WECHAT_SECRET:}
+    # C端微信登录 mock 开关：true 时跳过 jscode2session 调用，便于无小程序环境下跑通下单链路
+    mock-login: ${SKY_WECHAT_MOCK_LOGIN:false}
+    mchid: ${sky.wechat.mchid}
+    mchSerialNo: ${sky.wechat.mchSerialNo}
+    privateKeyFilePath: ${sky.wechat.privateKeyFilePath}
+    apiV3Key: ${sky.wechat.apiV3Key}
+    weChatPayCertFilePath: ${sky.wechat.weChatPayCertFilePath}
+    notifyUrl: ${sky.wechat.notifyUrl}
+    refundNotifyUrl: ${sky.wechat.refundNotifyUrl}
+  shop:
+    address: 北京市海淀区上地十街10号
+    max-delivery-distance: 500000
+  baidu:
+    ak: ${SKY_BAIDU_AK:}

@@ -1,0 +1,27 @@
+# 本文件为可入库的占位符模板，仓库内不含任何明文密钥。
+# 真实值优先级：环境变量 > 被 .gitignore 排除的 application-local.yml。
+# 本地想用文件存真值：把值写进 application-local.yml，并以 SPRING_PROFILES_ACTIVE=dev,local 启动
+# （IDEA：Run/Debug Configurations -> Environment variables）。
+sky:
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    # 非敏感项带默认值兜底，clone 后不设环境变量也能解析
+    host: ${SKY_DB_HOST:localhost}
+    port: ${SKY_DB_PORT:3306}
+    database: ${SKY_DB_NAME:sky_take_out_v2}
+    username: ${SKY_DB_USER:root}
+    # 敏感项只留环境变量；空默认值保证占位符可解析，连接失败时报 Access denied 而非 placeholder 异常
+    password: ${SKY_DB_PASSWORD:}
+  redis:
+    host: ${SKY_REDIS_HOST:localhost}
+    port: ${SKY_REDIS_PORT:6379}
+    password: ${SKY_REDIS_PASSWORD:}
+    database: ${SKY_REDIS_DB:0}
+  wechat:
+    mchid: ${SKY_WECHAT_MCHID:}
+    mchSerialNo: ${SKY_WECHAT_MCH_SERIAL_NO:}
+    privateKeyFilePath: ${SKY_WECHAT_PRIVATE_KEY_PATH:}
+    apiV3Key: ${SKY_WECHAT_API_V3_KEY:}
+    weChatPayCertFilePath: ${SKY_WECHAT_PAY_CERT_PATH:}
+    notifyUrl: ${SKY_WECHAT_NOTIFY_URL:}
+    refundNotifyUrl: ${SKY_WECHAT_REFUND_NOTIFY_URL:}

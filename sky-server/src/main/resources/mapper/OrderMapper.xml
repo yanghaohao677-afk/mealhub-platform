@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
+<mapper namespace="com.sky.mapper.OrderMapper">
+
+        <insert id="insert" parameterType="com.sky.entity.Orders" useGeneratedKeys="true" keyProperty="id">
+            INSERT INTO orders
+            <trim prefix="(" suffix=")" suffixOverrides=",">
+                <if test="number != null">number,</if>
+                <if test="status != null">status,</if>
+                <if test="userId != null">user_id,</if>
+                <if test="addressBookId != null">address_book_id,</if>
+                <if test="orderTime != null">order_time,</if>
+                <if test="checkoutTime != null">checkout_time,</if>
+                <if test="payMethod != null">pay_method,</if>
+                <if test="payStatus != null">pay_status,</if>
+                <if test="amount != null">amount,</if>
+                <if test="remark != null">remark,</if>
+                <if test="userName != null">user_name,</if>
+                <if test="phone != null">phone,</if>
+                <if test="address != null">address,</if>
+                <if test="consignee != null">consignee,</if>
+                <if test="cancelReason != null">cancel_reason,</if>
+                <if test="rejectionReason != null">rejection_reason,</if>
+                <if test="cancelTime != null">cancel_time,</if>
+                <if test="estimatedDeliveryTime != null">estimated_delivery_time,</if>
+                <if test="deliveryStatus != null">delivery_status,</if>
+                <if test="deliveryTime != null">delivery_time,</if>
+                <if test="packAmount != null">pack_amount,</if>
+                <if test="tablewareNumber != null">tableware_number,</if>
+                <if test="tablewareStatus != null">tableware_status,</if>
+            </trim>
+            <trim prefix="VALUES (" suffix=")" suffixOverrides=",">
+                <if test="number != null">#{number},</if>
+                <if test="status != null">#{status},</if>
+                <if test="userId != null">#{userId},</if>
+                <if test="addressBookId != null">#{addressBookId},</if>
+                <if test="orderTime != null">#{orderTime},</if>
+                <if test="checkoutTime != null">#{checkoutTime},</if>
+                <if test="payMethod != null">#{payMethod},</if>
+                <if test="payStatus != null">#{payStatus},</if>
+                <if test="amount != null">#{amount},</if>
+                <if test="remark != null">#{remark},</if>
+                <if test="userName != null">#{userName},</if>
+                <if test="phone != null">#{phone},</if>
+                <if test="address != null">#{address},</if>
+                <if test="consignee != null">#{consignee},</if>
+                <if test="cancelReason != null">#{cancelReason},</if>
+                <if test="rejectionReason != null">#{rejectionReason},</if>
+                <if test="cancelTime != null">#{cancelTime},</if>
+                <if test="estimatedDeliveryTime != null">#{estimatedDeliveryTime},</if>
+                <if test="deliveryStatus != null">#{deliveryStatus},</if>
+                <if test="deliveryTime != null">#{deliveryTime},</if>
+                <if test="packAmount != null">#{packAmount},</if>
+                <if test="tablewareNumber != null">#{tablewareNumber},</if>
+                <if test="tablewareStatus != null">#{tablewareStatus},</if>
+            </trim>
+        </insert>
+
+    <insert id="insertOrderDetails">
+        INSERT INTO order_detail
+        (name, order_id, dish_id, setmeal_id, dish_flavor, number, amount, image)
+        VALUES
+        <foreach collection="orderDetailList" item="item" separator=",">
+            (#{item.name}, #{item.orderId}, #{item.dishId}, #{item.setmealId},
+            #{item.dishFlavor}, #{item.number}, #{item.amount}, #{item.image})
+        </foreach>
+    </insert>
+
+    <update id="update" parameterType="com.sky.entity.Orders">
+        update orders
+        <set>
+            <if test="cancelReason != null and cancelReason!='' ">
+                cancel_reason=#{cancelReason},
+            </if>
+            <if test="rejectionReason != null and rejectionReason!='' ">
+                rejection_reason=#{rejectionReason},
+            </if>
+            <if test="cancelTime != null">
+                cancel_time=#{cancelTime},
+            </if>
+            <if test="payStatus != null">
+                pay_status=#{payStatus},
+            </if>
+            <if test="payMethod != null">
+                pay_method=#{payMethod},
+            </if>
+            <if test="checkoutTime != null">
+                checkout_time=#{checkoutTime},
+            </if>
+            <if test="status != null">
+                status = #{status},
+            </if>
+            <if test="deliveryTime != null">
+                delivery_time = #{deliveryTime}
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="cancelIfMatch">
+        update orders
+        set status = 6,
+        cancel_reason = #{cancelReason},
+        cancel_time = #{cancelTime},
+        pay_status = case when pay_status = 1 then 2 else pay_status end
+        where id = #{id}
+        and status in
+        <foreach collection="expectedStatuses" item="st" open="(" separator="," close=")">
+            #{st}
+        </foreach>
+    </update>
+
+    <update id="updateStatusIfMatch">
+        update orders
+        set status = #{newStatus}
+        where id = #{id}
+          and status = #{expectedStatus}
+    </update>
+
+    <update id="rejectIfMatch">
+        update orders
+        set status = 6,
+            pay_status = 2,
+            rejection_reason = #{rejectionReason},
+            cancel_time = #{cancelTime}
+        where id = #{id}
+          and status = 2
+    </update>
+
+    <update id="completeIfMatch">
+        update orders
+        set status = 5,
+            delivery_time = #{deliveryTime}
+        where id = #{id}
+          and status = 4
+    </update>
+
+    <update id="paySuccessIfMatch">
+        update orders
+        set status = 2,
+            pay_status = 1,
+            checkout_time = #{checkoutTime}
+        where id = #{id}
+          and status = 1
+          and pay_status = 0
+    </update>
+
+    <select id="pageQuery" resultType="com.sky.vo.OrderVO">
+        SELECT * FROM orders
+        <where>
+            <if test="number != null and number != ''">
+                and number LIKE CONCAT('%', #{number}, '%')
+            </if>
+            <if test="phone != null and phone != ''">
+                and phone LIKE CONCAT('%', #{phone}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+            <if test="beginTime != null">
+                AND order_time &gt;= #{beginTime}
+            </if>
+            <if test="endTime != null">
+                AND order_time &lt;= #{endTime}
+            </if>
+            <if test="userId != null">
+                and user_id = #{userId}
+            </if>
+        </where>
+        Order By id desc
+    </select>
+
+    <select id="statistics" resultType="com.sky.vo.OrderStatisticsVO">
+        SELECT
+            IFNULL(SUM(CASE WHEN status = 2 THEN 1 ELSE 0 END), 0) AS toBeConfirmed,
+            IFNULL(SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END), 0) AS confirmed,
+            IFNULL(SUM(CASE WHEN status = 4 THEN 1 ELSE 0 END), 0) AS deliveryInProgress
+        FROM orders
+    </select>
+
+</mapper>
