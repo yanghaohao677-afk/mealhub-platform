@@ -49,7 +49,7 @@ $env:MEALHUB_DB_PASSWORD='你的MySQL密码'
 $env:MEALHUB_REDIS_PASSWORD='你的Redis密码'
 ```
 
-> 不想用环境变量：在本机新建 `mealhub-server/src/main/resources/application-local.yml`（已在 `.gitignore` 中排除，不会入库），照 `application-dev.yml` 的结构写入真实值，然后以 `SPRING_PROFILES_ACTIVE=dev,local` 启动。
+> 不想用环境变量：在本机新建 `application-local.yml`，建议放在仓库外（例如 `../mealhub-local-config/application-local.yml`），照 `application-dev.yml` 的结构写入真实值；启动时通过 `--spring.config.additional-location=file:/绝对路径/application-local.yml` 加载。该文件不会入库，Maven 构建也会排除 `src/main/resources/application-local.yml`。
 
 ### 3. 构建与启动
 
@@ -80,7 +80,7 @@ java -jar mealhub-server/target/mealhub-server-1.0.0-SNAPSHOT.jar
 application.yml            主配置：端口、profile 激活、Druid/Redis 装配、JWT、OSS、微信、店铺地址
  └── active: dev           引用 ${mealhub.*} 占位符，值由下面的 dev.yml 提供
 application-dev.yml        环境配置（入库）：全部为 ${ENV_VAR:默认值} 形式，无任何明文密钥
-application-local.yml      本地真实值（不入库，已被 .gitignore 排除）
+application-local.yml      本地真实值（建议放仓库外，用 --spring.config.additional-location 加载；不入库）
 ```
 
 所有占位符都带默认值或空默认值：
