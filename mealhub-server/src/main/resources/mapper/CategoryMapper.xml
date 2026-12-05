@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
-<mapper namespace="com.sky.mapper.CategoryMapper">
-    <update id="update" parameterType="com.sky.entity.Category">
+<mapper namespace="com.mealhub.mapper.CategoryMapper">
+    <update id="update" parameterType="com.mealhub.entity.Category">
         update category
         <set>
             <if test="type != null">type = #{type},</if>
@@ -15,7 +15,7 @@
         where id = #{id}
     </update>
 
-    <select id="pageQuery" resultType="com.sky.entity.Category">
+    <select id="pageQuery" resultType="com.mealhub.entity.Category">
         SELECT * FROM category
         <where>
             <if test="name != null and name != ''">
@@ -28,7 +28,7 @@
         ORDER BY sort ASC, create_time DESC
     </select>
 
-    <select id="list" resultType="com.sky.entity.Category">
+    <select id="list" resultType="com.mealhub.entity.Category">
         SELECT * FROM category
         <where>
             <if test="type != null">
@@ -38,7 +38,7 @@
         ORDER BY sort ASC, create_time DESC
     </select>
 
-    <select id="listAble" resultType="com.sky.entity.Category">
+    <select id="listAble" resultType="com.mealhub.entity.Category">
         SELECT * FROM category
         <where>
             <if test="type != null">

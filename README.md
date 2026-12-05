@@ -58,7 +58,7 @@ mvn -B -DskipTests package
 java -jar sky-server/target/sky-server-1.0-SNAPSHOT.jar
 ```
 
-或直接在 IDE 中运行 `com.sky.SkyApplication`（默认 profile 为 `dev`）。
+或直接在 IDE 中运行 `com.mealhub.MealHubApplication`（默认 profile 为 `dev`）。
 
 启动成功后：
 

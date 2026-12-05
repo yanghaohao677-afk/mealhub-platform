@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
-<mapper namespace="com.sky.mapper.OrderMapper">
+<mapper namespace="com.mealhub.mapper.OrderMapper">
 
-        <insert id="insert" parameterType="com.sky.entity.Orders" useGeneratedKeys="true" keyProperty="id">
+        <insert id="insert" parameterType="com.mealhub.entity.Orders" useGeneratedKeys="true" keyProperty="id">
             INSERT INTO orders
             <trim prefix="(" suffix=")" suffixOverrides=",">
                 <if test="number != null">number,</if>
@@ -67,7 +67,7 @@
         </foreach>
     </insert>
 
-    <update id="update" parameterType="com.sky.entity.Orders">
+    <update id="update" parameterType="com.mealhub.entity.Orders">
         update orders
         <set>
             <if test="cancelReason != null and cancelReason!='' ">
@@ -146,7 +146,7 @@
           and pay_status = 0
     </update>
 
-    <select id="pageQuery" resultType="com.sky.vo.OrderVO">
+    <select id="pageQuery" resultType="com.mealhub.vo.OrderVO">
         SELECT * FROM orders
         <where>
             <if test="number != null and number != ''">
@@ -171,7 +171,7 @@
         Order By id desc
     </select>
 
-    <select id="statistics" resultType="com.sky.vo.OrderStatisticsVO">
+    <select id="statistics" resultType="com.mealhub.vo.OrderStatisticsVO">
         SELECT
             IFNULL(SUM(CASE WHEN status = 2 THEN 1 ELSE 0 END), 0) AS toBeConfirmed,
             IFNULL(SUM(CASE WHEN status = 3 THEN 1 ELSE 0 END), 0) AS confirmed,

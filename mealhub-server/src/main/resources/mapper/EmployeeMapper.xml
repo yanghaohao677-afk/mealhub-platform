@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8" ?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd" >
-<mapper namespace="com.sky.mapper.EmployeeMapper">
+<mapper namespace="com.mealhub.mapper.EmployeeMapper">
 
     <update id="update">
         UPDATE employee
@@ -33,7 +33,7 @@
         WHERE id = #{id}
     </update>
 
-    <select id="pageQuery" resultType="com.sky.entity.Employee">
+    <select id="pageQuery" resultType="com.mealhub.entity.Employee">
         SELECT id, username, name, phone, sex, id_number, status,
                create_time, update_time, create_user, update_user FROM employee
         <where>
