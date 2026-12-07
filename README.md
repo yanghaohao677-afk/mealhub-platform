@@ -17,7 +17,7 @@ MealHub（食享生活）是一个基于 Java / Spring Boot 的餐饮点餐与�
 
 | 模块 | 已实现能力 | 代码入口 |
 | --- | --- | --- |
-| 员工管理 | 登录、退出、新增、分页、详情、修改、启用/禁用、修改密码 | `controller/admin/EmployeeController` |
+| 员工管理 | 登录、新增、分页、详情、修改、启用/禁用、修改密码（退出接口不吊销 token） | `controller/admin/EmployeeController` |
 | 分类管理 | 新增、修改、启用/禁用、删除、分页、按类型查询 | `controller/admin/CategoryController` |
 | 菜品管理 | 新增（菜品 + 口味双表事务）、分页、详情、修改、起售/停售、批量删除、按分类查询 | `controller/admin/DishController` |
 | 套餐管理 | 新增/修改（含套餐菜品明细）、分页、详情、批量删除、起售/停售 | `controller/admin/SetmealController` |
@@ -54,21 +54,26 @@ MealHub（食享生活）是一个基于 Java / Spring Boot 的餐饮点餐与�
 
 | 类别 | 技术 | 版本/说明 |
 | --- | --- | --- |
-| 语言 | Java | 源码/字节码目标 Java 9（JDK 9+ 运行；实测 JDK 21.0.4） |
-| 框架 | Spring Boot | 2.7.3 |
-| Web | Spring MVC | 随 Spring Boot 2.7.3（Spring 5.3.22） |
+| 语言 | Java | 编译目标 Java 9；实测 JDK 21.0.4（JDK 9/11/17 未分别实测） |
+| 框架 | Spring Boot | 2.7.18（过渡升级，非长期支持版本） |
+| Web | Spring MVC | 5.3.31（随 Spring Boot 2.7.18） |
 | 持久层 | MyBatis Spring Boot Starter | 2.2.0 |
-| 数据库 | MySQL | 8.0（驱动 8.0.30） |
+| 数据库 | MySQL | 8.0（Connector/J 8.3.0） |
 | 连接池 | Druid | 1.2.1 |
 | 分页 | PageHelper | 5.2.0 |
-| 缓存 | Spring Data Redis（Lettuce） | Redis 5+ |
+| 缓存 | Spring Data Redis（Lettuce） | 本地实例；服务端版本未记录 |
 | 鉴权 | JJWT | 0.9.1，HS256 |
+| JSON | Jackson | 2.13.5 |
+| YAML | SnakeYAML | 2.0（显式覆盖 Spring Boot 默认版本） |
 | 接口文档 | Knife4j / Springfox | 3.0.2 / 3.0.0 |
-| 导出 | Apache POI | 3.16 |
+| 导出 | Apache POI | 5.4.0 |
 | 对象存储 | 阿里云 OSS SDK | 3.10.2 |
-| 实时通知 | Spring WebSocket | 随 Spring Boot 2.7.3 |
-| 构建 | Maven | 3.6+（实测 3.9.4） |
+| 实时通知 | Spring WebSocket | 随 Spring Boot 2.7.18 |
+| 容器 / 日志 | Tomcat / Logback | 9.0.95 / 1.2.13 |
+| 构建 | Maven | 实测 3.9.4（3.6 未实测） |
 | 辅助 | Lombok | 1.18.32 |
+
+> 依赖治理说明：本版本升级了 Spring Boot 2.7.18，并对 fastjson、SnakeYAML、Tomcat、Logback、MySQL Connector、POI 做了有限升级；Jackson 2.13.5、Spring 5.3.31、Spring Boot 2.7.18 与 Tomcat 9.0.95 仍有残余安全公告，未在 Spring Boot 2.7 体系内强行升级。
 
 未使用 Spring Security、消息队列、Docker 或前端框架；仓库内没有可运行的自动化测试。
 
@@ -124,10 +129,10 @@ mealhub-platform/
 
 | 组件 | 要求 | 说明 |
 | --- | --- | --- |
-| JDK | **9 及以上**（实测 21.0.4） | `mealhub-server` 配置 `source/target 9`，JDK 8 无法运行 |
-| Maven | 3.6+（实测 3.9.4） | 多模块构建 |
+| JDK | **编译目标 Java 9；实测 21.0.4** | `mealhub-server` 配置 `source/target 9`，JDK 8 无法运行；JDK 9/11/17 未分别实测 |
+| Maven | **实测 3.9.4** | 多模块构建；3.6 未实测 |
 | MySQL | 8.0（实测 8.0.42） | 字符集 `utf8mb4`，需要创建 `mealhub` 库 |
-| Redis | 5+ | 缓存、店铺状态、订单超时 ZSet、订单号防重 |
+| Redis | 本地实例（服务端版本未记录） | 缓存、店铺状态、订单超时 ZSet、订单号防重 |
 | 操作系统 | Windows / Linux / macOS | 示例命令以 Windows PowerShell 为主 |
 
 ---
