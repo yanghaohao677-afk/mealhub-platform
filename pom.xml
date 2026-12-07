@@ -23,7 +23,7 @@
         <lombok>1.18.32</lombok>
         <fastjson>1.2.84</fastjson>
         <snakeyaml.version>2.0</snakeyaml.version>
-        <tomcat.version>9.0.95</tomcat.version>
+        <tomcat.version>9.0.124</tomcat.version>
         <mysql.version>8.3.0</mysql.version>
         <logback.version>1.2.13</logback.version>
         <commons.lang3>3.12.0</commons.lang3>
