@@ -26,7 +26,6 @@ import com.mealhub.vo.DishItemVO;
 import com.mealhub.vo.SetmealVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -35,15 +34,9 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class SetmealServiceImpl implements SetmealService {
-
-    private static final String KEY_PREFIX = "setmeal:enableList:";
-    private static final String KEY_PREFIX_INTER = "setmeal:dish:enableList:";
-    //categoryId 为空表示"全部套餐"视图，缓存 key 归一化，避免 null 键无法被业务变更清理
-    private static final String ALL_CATEGORY = "all";
 
     @Autowired
     private SetmealMapper setmealMapper;
@@ -51,8 +44,6 @@ public class SetmealServiceImpl implements SetmealService {
     private CategoryMapper categoryMapper;
     @Autowired
     private DishMapper dishMapper;
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
     @Autowired
     private MenuCacheService menuCacheService;
 
@@ -248,8 +239,12 @@ public class SetmealServiceImpl implements SetmealService {
      */
     @Override
     public List<Setmeal> list(Setmeal setmeal) {
+        Long categoryId = setmeal.getCategoryId();
+        if (categoryId != null && categoryId <= 0) {
+            throw new BaseException("分类id不合法");
+        }
         return menuCacheService.getOrLoad(
-                MenuCacheKeys.setmeal(setmeal.getCategoryId()),
+                MenuCacheKeys.setmeal(categoryId),
                 MenuCacheTtl.setmealSeconds(),
                 MenuCacheTtl.emptySeconds(),
                 () -> setmealMapper.list(setmeal)
@@ -263,6 +258,9 @@ public class SetmealServiceImpl implements SetmealService {
      */
     @Override
     public List<DishItemVO> getDishItemById(Long id) {
+        if (id == null || id <= 0) {
+            throw new BaseException("套餐id不合法");
+        }
         return menuCacheService.getOrLoad(
                 MenuCacheKeys.setmealDish(id),
                 MenuCacheTtl.setmealDishSeconds(),
@@ -278,8 +276,10 @@ public class SetmealServiceImpl implements SetmealService {
     @Override
     public void cleanSetmealCache(Long categoryId) {
         //任一分类的套餐变更都会影响"全部"视图，故同时清理归一化后的 null 键
-        redisTemplate.delete(KEY_PREFIX + (categoryId == null ? ALL_CATEGORY : categoryId));
-        redisTemplate.delete(KEY_PREFIX + ALL_CATEGORY);
+        menuCacheService.evictAfterCommit(
+                MenuCacheKeys.setmeal(categoryId),
+                MenuCacheKeys.setmeal(null)
+        );
     }
 
     /**
@@ -288,6 +288,6 @@ public class SetmealServiceImpl implements SetmealService {
      */
     @Override
     public void cleanDishItemCache(Long setmealId) {
-        redisTemplate.delete(KEY_PREFIX_INTER + setmealId);
+        menuCacheService.evictAfterCommit(MenuCacheKeys.setmealDish(setmealId));
     }
 }

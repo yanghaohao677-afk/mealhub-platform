@@ -26,20 +26,14 @@ import com.mealhub.service.SetmealService;
 import com.mealhub.vo.DishVO;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDateTime;
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class DishServiceImpl implements DishService {
-
-    private static final String KEY_PREFIX = "dish:enableList:";
-    //categoryId 为空表示"全部菜品"视图，缓存 key 归一化，避免 null 键无法被业务变更清理
-    private static final String ALL_CATEGORY = "all";
 
     @Autowired
     private DishMapper dishMapper;
@@ -47,8 +41,6 @@ public class DishServiceImpl implements DishService {
     private CategoryMapper categoryMapper;
     @Autowired
     private SetmealMapper setmealMapper;
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
     @Autowired
     private MenuCacheService menuCacheService;
     @Autowired
@@ -264,8 +256,12 @@ public class DishServiceImpl implements DishService {
      */
     @Override
     public List<DishVO> listWithFlavor(Dish dish){
+        Long categoryId = dish.getCategoryId();
+        if (categoryId != null && categoryId <= 0) {
+            throw new BaseException("分类id不合法");
+        }
         return menuCacheService.getOrLoad(
-                MenuCacheKeys.dish(dish.getCategoryId()),
+                MenuCacheKeys.dish(categoryId),
                 MenuCacheTtl.dishSeconds(),
                 MenuCacheTtl.emptySeconds(),
                 () -> loadDishWithFlavor(dish)
@@ -293,17 +289,12 @@ public class DishServiceImpl implements DishService {
     }
 
     /**
-     * 拼接菜品缓存 key，categoryId 为 null 时归一化为"全部"视图
-     */
-    private String buildCacheKey(Long categoryId) {
-        return KEY_PREFIX + (categoryId == null ? ALL_CATEGORY : categoryId);
-    }
-
-    /**
      * 清理菜品缓存：任一分类的菜品变更都会影响"全部"视图，故双删
      */
     private void cleanDishCache(Long categoryId) {
-        redisTemplate.delete(buildCacheKey(categoryId));
-        redisTemplate.delete(buildCacheKey(null));
+        menuCacheService.evictAfterCommit(
+                MenuCacheKeys.dish(categoryId),
+                MenuCacheKeys.dish(null)
+        );
     }
 }

@@ -21,17 +21,13 @@ import com.mealhub.service.CategoryService;
 import com.mealhub.service.DishService;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class CategoryServiceImpl implements CategoryService {
-
-    private static final String KEY_PREFIX = "category:enableList:";
 
     @Autowired
     private CategoryMapper categoryMapper;
@@ -39,8 +35,6 @@ public class CategoryServiceImpl implements CategoryService {
     private DishMapper dishMapper;
     @Autowired
     private SetmealMapper setmealMapper;
-    @Autowired
-    private RedisTemplate<String, Object> redisTemplate;
     @Autowired
     private MenuCacheService menuCacheService;
 
@@ -180,6 +174,12 @@ public class CategoryServiceImpl implements CategoryService {
      */
     @Override
     public List<Category> listAble(Integer type) {
+        if (type != null
+                && !MessageConstant.ALL_TYPE.equals(type)
+                && !Integer.valueOf(1).equals(type)
+                && !Integer.valueOf(2).equals(type)) {
+            throw new BaseException("分类类型不合法");
+        }
         Integer cacheType = type != null ? type : MessageConstant.ALL_TYPE;
         return menuCacheService.getOrLoad(
                 MenuCacheKeys.category(cacheType),
@@ -190,7 +190,9 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     private void deleteCacheByType(Integer type) {
-        redisTemplate.delete(KEY_PREFIX + type);
-        redisTemplate.delete(KEY_PREFIX + MessageConstant.ALL_TYPE);
+        menuCacheService.evictAfterCommit(
+                MenuCacheKeys.category(type),
+                MenuCacheKeys.category(MessageConstant.ALL_TYPE)
+        );
     }
 }
