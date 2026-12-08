@@ -3,6 +3,9 @@ package com.mealhub.service.impl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.mealhub.annotation.AutoFill;
+import com.mealhub.cache.MenuCacheKeys;
+import com.mealhub.cache.MenuCacheService;
+import com.mealhub.cache.MenuCacheTtl;
 import com.mealhub.constant.MessageConstant;
 import com.mealhub.constant.StatusConstant;
 import com.mealhub.context.BaseContext;
@@ -46,6 +49,8 @@ public class DishServiceImpl implements DishService {
     private SetmealMapper setmealMapper;
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;
+    @Autowired
+    private MenuCacheService menuCacheService;
     @Autowired
     private SetmealService setmealService;
 
@@ -259,19 +264,20 @@ public class DishServiceImpl implements DishService {
      */
     @Override
     public List<DishVO> listWithFlavor(Dish dish){
-        //先查询缓存
-        String key = buildCacheKey(dish.getCategoryId());
-        List<DishVO> dishVOList = (List<DishVO>) redisTemplate.opsForValue().get(key);
-        if (dishVOList != null) {
-            return dishVOList;
-        }
-        dishVOList = new ArrayList<>();
+        return menuCacheService.getOrLoad(
+                MenuCacheKeys.dish(dish.getCategoryId()),
+                MenuCacheTtl.dishSeconds(),
+                MenuCacheTtl.emptySeconds(),
+                () -> loadDishWithFlavor(dish)
+        );
+    }
+
+    private List<DishVO> loadDishWithFlavor(Dish dish) {
+        List<DishVO> dishVOList = new ArrayList<>();
         //缓存中没有则查询数据库
         List<Dish> dishList = dishMapper.list(dish);
         //再查询每个菜品关联的口味
         if(dishList == null || dishList.size() == 0){
-            //将空列表放入缓存
-            redisTemplate.opsForValue().set(key, dishVOList, 1, TimeUnit.HOURS);
             return dishVOList;
         }
 
@@ -283,8 +289,6 @@ public class DishServiceImpl implements DishService {
             dishVO.setFlavors(dishMapper.getDishFlavorsByDishId(d.getId()));
             dishVOList.add(dishVO);
         }
-        //将数据库查询结果缓存到redis
-        redisTemplate.opsForValue().set(key, dishVOList, 1, TimeUnit.HOURS);
         return dishVOList;
     }
 

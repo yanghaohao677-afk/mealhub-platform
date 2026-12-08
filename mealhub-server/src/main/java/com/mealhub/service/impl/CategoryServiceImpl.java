@@ -3,6 +3,9 @@ package com.mealhub.service.impl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.mealhub.annotation.AutoFill;
+import com.mealhub.cache.MenuCacheKeys;
+import com.mealhub.cache.MenuCacheService;
+import com.mealhub.cache.MenuCacheTtl;
 import com.mealhub.constant.MessageConstant;
 import com.mealhub.constant.StatusConstant;
 import com.mealhub.dto.CategoryDTO;
@@ -38,6 +41,8 @@ public class CategoryServiceImpl implements CategoryService {
     private SetmealMapper setmealMapper;
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;
+    @Autowired
+    private MenuCacheService menuCacheService;
 
     /**
      * 新增分类
@@ -175,19 +180,13 @@ public class CategoryServiceImpl implements CategoryService {
      */
     @Override
     public List<Category> listAble(Integer type) {
-        //1.先查缓存
-        type = type != null ? type : MessageConstant.ALL_TYPE;
-        String key = KEY_PREFIX + type;
-        List<Category> categoryList = (List<Category>) redisTemplate.opsForValue().get(key);
-        if (categoryList != null) {
-            return categoryList;
-        }
-        //2.缓存不存在再查数据库，将数据库查到的数据回显到缓存中
-        categoryList = categoryMapper.listAble(!type.equals(MessageConstant.ALL_TYPE) ? type : null);
-        //3.将数据回显到缓存中(设置过期时间)
-        redisTemplate.opsForValue().set(key, categoryList, 1, TimeUnit.HOURS);
-        //4.返回缓存中的数据
-        return categoryList;
+        Integer cacheType = type != null ? type : MessageConstant.ALL_TYPE;
+        return menuCacheService.getOrLoad(
+                MenuCacheKeys.category(cacheType),
+                MenuCacheTtl.categorySeconds(),
+                MenuCacheTtl.emptySeconds(),
+                () -> categoryMapper.listAble(!cacheType.equals(MessageConstant.ALL_TYPE) ? cacheType : null)
+        );
     }
 
     private void deleteCacheByType(Integer type) {

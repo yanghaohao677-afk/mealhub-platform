@@ -3,6 +3,9 @@ package com.mealhub.service.impl;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
 import com.mealhub.annotation.AutoFill;
+import com.mealhub.cache.MenuCacheKeys;
+import com.mealhub.cache.MenuCacheService;
+import com.mealhub.cache.MenuCacheTtl;
 import com.mealhub.constant.MessageConstant;
 import com.mealhub.constant.StatusConstant;
 import com.mealhub.context.BaseContext;
@@ -50,6 +53,8 @@ public class SetmealServiceImpl implements SetmealService {
     private DishMapper dishMapper;
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;
+    @Autowired
+    private MenuCacheService menuCacheService;
 
     /**
      * 新增套餐
@@ -243,17 +248,12 @@ public class SetmealServiceImpl implements SetmealService {
      */
     @Override
     public List<Setmeal> list(Setmeal setmeal) {
-        //1.先查询缓存
-        String key = KEY_PREFIX + (setmeal.getCategoryId() == null ? ALL_CATEGORY : setmeal.getCategoryId());
-        List<Setmeal> setmealList = (List<Setmeal>) redisTemplate.opsForValue().get(key);
-        if (setmealList != null) {
-            return setmealList;
-        }
-        //2.如果缓存中没有，则查询数据库并回显到缓存
-        setmealList = setmealMapper.list(setmeal);
-        redisTemplate.opsForValue().set(key, setmealList, 1, TimeUnit.HOURS);
-        //3.返回结果
-        return setmealList;
+        return menuCacheService.getOrLoad(
+                MenuCacheKeys.setmeal(setmeal.getCategoryId()),
+                MenuCacheTtl.setmealSeconds(),
+                MenuCacheTtl.emptySeconds(),
+                () -> setmealMapper.list(setmeal)
+        );
     }
 
     /**
@@ -263,16 +263,12 @@ public class SetmealServiceImpl implements SetmealService {
      */
     @Override
     public List<DishItemVO> getDishItemById(Long id) {
-        //1.先查询缓存
-        String key = KEY_PREFIX_INTER + id;
-        List<DishItemVO> dishItemVOList = (List<DishItemVO>) redisTemplate.opsForValue().get(key);
-        if (dishItemVOList != null) {
-            return dishItemVOList;
-        }
-        //2.如果缓存中没有，则查询数据库并回显到缓存
-        dishItemVOList = setmealMapper.getDishItemBySetmealId(id);
-        redisTemplate.opsForValue().set(key, dishItemVOList, 1, TimeUnit.HOURS);
-        return dishItemVOList;
+        return menuCacheService.getOrLoad(
+                MenuCacheKeys.setmealDish(id),
+                MenuCacheTtl.setmealDishSeconds(),
+                MenuCacheTtl.emptySeconds(),
+                () -> setmealMapper.getDishItemBySetmealId(id)
+        );
     }
 
     /**
