@@ -49,9 +49,10 @@ public interface CategoryService {
     List<Category> list(Integer type);
 
     /**
-     * 查询起售的分类
-     * @param type
-     * @return
+     * 查询起售分类；实现类负责缓存、空值短 TTL 和重建互斥。
+     *
+     * @param type 分类类型，null 或 0 表示全部
+     * @return 起售分类列表
      */
     List<Category> listAble(Integer type);
 }

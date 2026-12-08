@@ -42,24 +42,32 @@ public interface SetmealService {
     void updateStatus(Long id, Integer status);
 
     /**
-     * 根据条件查询套餐
-     * @param setmeal
-     * @return
+     * 根据条件查询起售套餐；实现类负责缓存、空值短 TTL 和重建互斥。
+     *
+     * @param setmeal 查询条件
+     * @return 套餐列表
      */
     List<Setmeal> list(Setmeal setmeal);
 
     /**
-     * 根据套餐id查询包含的菜品
+     * 根据套餐 id 查询包含的菜品；实现类负责缓存与空值短 TTL。
+     *
+     * @param id 套餐 id
+     * @return 套餐明细列表
      */
     List<DishItemVO> getDishItemById(Long id);
 
     /**
-     * 删除套餐关联的分类缓存
+     * 删除套餐分类缓存；实现类应在数据库事务提交后执行。
+     *
+     * @param categoryId 分类 id
      */
     void cleanSetmealCache(Long categoryId);
 
     /**
-     * 删除套餐关联的菜品缓存
+     * 删除套餐明细缓存；实现类应在数据库事务提交后执行。
+     *
+     * @param setmealId 套餐 id
      */
     void cleanDishItemCache(Long setmealId);
 }

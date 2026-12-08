@@ -35,6 +35,7 @@ public class CategoryServiceImpl implements CategoryService {
     private DishMapper dishMapper;
     @Autowired
     private SetmealMapper setmealMapper;
+    /** 菜单缓存统一入口：TTL、空值缓存、本地重建锁、事务后删除都由它处理。 */
     @Autowired
     private MenuCacheService menuCacheService;
 
@@ -168,9 +169,13 @@ public class CategoryServiceImpl implements CategoryService {
     }
 
     /**
-     * 查询起售的分类
-     * @param type
-     * @return
+     * 查询起售分类，并走菜单缓存。
+     *
+     * <p>type 只允许 null/0（全部）/1/2；空结果使用短 TTL，缓存重建由
+     * {@link MenuCacheService} 做同 key 单飞保护。</p>
+     *
+     * @param type 分类类型，null 或 0 表示全部
+     * @return 起售分类列表
      */
     @Override
     public List<Category> listAble(Integer type) {
@@ -189,6 +194,12 @@ public class CategoryServiceImpl implements CategoryService {
         );
     }
 
+    /**
+     * 事务提交后删除指定类型和“全部”视图的分类缓存。
+     * 分类写操作可能同时影响原类型和新类型，因此调用方会分别清理。
+     *
+     * @param type 分类类型
+     */
     private void deleteCacheByType(Integer type) {
         menuCacheService.evictAfterCommit(
                 MenuCacheKeys.category(type),

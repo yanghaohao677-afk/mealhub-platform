@@ -44,6 +44,7 @@ public class SetmealServiceImpl implements SetmealService {
     private CategoryMapper categoryMapper;
     @Autowired
     private DishMapper dishMapper;
+    /** 菜单缓存统一入口：TTL、空值缓存、本地重建锁、事务后删除都由它处理。 */
     @Autowired
     private MenuCacheService menuCacheService;
 
@@ -233,9 +234,13 @@ public class SetmealServiceImpl implements SetmealService {
     }
 
     /**
-     * 根据条件查询套餐
-     * @param setmeal
-     * @return
+     * 根据条件查询起售套餐，并走菜单缓存。
+     *
+     * <p>categoryId 为 null 表示全部套餐；非正数直接拒绝。
+     * 缓存未命中时由 {@link MenuCacheService} 做同 key 单飞。</p>
+     *
+     * @param setmeal 查询条件（分类、起售状态）
+     * @return 套餐列表
      */
     @Override
     public List<Setmeal> list(Setmeal setmeal) {
@@ -252,9 +257,11 @@ public class SetmealServiceImpl implements SetmealService {
     }
 
     /**
-     * 根据套餐id查询菜品
-     * @param id
-     * @return
+     * 根据套餐 id 查询包含的菜品，并走菜单缓存。
+     * 空结果使用短 TTL；非正数 id 直接拒绝。
+     *
+     * @param id 套餐 id
+     * @return 套餐明细列表
      */
     @Override
     public List<DishItemVO> getDishItemById(Long id) {
@@ -270,8 +277,9 @@ public class SetmealServiceImpl implements SetmealService {
     }
 
     /**
-     * 删除套餐关联的分类缓存
-     * @param categoryId
+     * 事务提交后删除套餐缓存：当前分类视图 + “全部套餐”视图。
+     *
+     * @param categoryId 套餐所属分类
      */
     @Override
     public void cleanSetmealCache(Long categoryId) {
@@ -283,8 +291,9 @@ public class SetmealServiceImpl implements SetmealService {
     }
 
     /**
-     * 删除套餐关联的菜品缓存
-     * @param setmealId
+     * 事务提交后删除套餐明细缓存。
+     *
+     * @param setmealId 套餐 id
      */
     @Override
     public void cleanDishItemCache(Long setmealId) {

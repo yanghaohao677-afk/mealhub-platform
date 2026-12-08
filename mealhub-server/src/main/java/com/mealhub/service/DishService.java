@@ -57,9 +57,10 @@ public interface DishService {
     void updateStatus(Integer status, Long id);
 
     /**
-     * 根据分类id查询包含口味的菜品
-     * @param dish
-     * @return
+     * 根据分类查询包含口味的起售菜品；实现类负责缓存、空值短 TTL 和重建互斥。
+     *
+     * @param dish 查询条件，categoryId 为 null 表示全部
+     * @return 菜品及口味列表
      */
     List<DishVO> listWithFlavor(Dish dish);
 }

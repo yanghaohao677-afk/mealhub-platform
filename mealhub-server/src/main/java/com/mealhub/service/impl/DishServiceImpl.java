@@ -41,6 +41,7 @@ public class DishServiceImpl implements DishService {
     private CategoryMapper categoryMapper;
     @Autowired
     private SetmealMapper setmealMapper;
+    /** 菜单缓存统一入口：TTL、空值缓存、本地重建锁、事务后删除都由它处理。 */
     @Autowired
     private MenuCacheService menuCacheService;
     @Autowired
@@ -250,9 +251,14 @@ public class DishServiceImpl implements DishService {
     }
 
     /**
-     * 根据分类id查询包含口味的菜品
-     * @param dish
-     * @return
+     * 查询分类下起售菜品及口味，并走菜单缓存。
+     *
+     * <p>categoryId 为 null 表示全部菜品；非正数直接拒绝。
+     * 缓存未命中时由 {@link MenuCacheService} 做同 key 单飞，再调用
+     * {@link #loadDishWithFlavor(Dish)} 查数据库。</p>
+     *
+     * @param dish 查询条件（分类、起售状态）
+     * @return 菜品及口味列表
      */
     @Override
     public List<DishVO> listWithFlavor(Dish dish){
@@ -268,6 +274,13 @@ public class DishServiceImpl implements DishService {
         );
     }
 
+    /**
+     * 真正的数据库回源：先查菜品，再逐个补充口味。
+     * 只在缓存未命中且当前线程拿到重建锁时调用，不做缓存读写。
+     *
+     * @param dish 查询条件
+     * @return 菜品及口味列表；没有菜品时返回空列表
+     */
     private List<DishVO> loadDishWithFlavor(Dish dish) {
         List<DishVO> dishVOList = new ArrayList<>();
         //缓存中没有则查询数据库
@@ -290,6 +303,12 @@ public class DishServiceImpl implements DishService {
 
     /**
      * 清理菜品缓存：任一分类的菜品变更都会影响"全部"视图，故双删
+     */
+    /**
+     * 事务提交后删除菜品缓存：当前分类视图 + “全部菜品”视图。
+     * 任一分类的菜品变化都会影响“全部”视图，因此必须双删。
+     *
+     * @param categoryId 菜品所属分类
      */
     private void cleanDishCache(Long categoryId) {
         menuCacheService.evictAfterCommit(
