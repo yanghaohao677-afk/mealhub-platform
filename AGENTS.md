@@ -51,9 +51,9 @@
 ## 5. 配置与安全约束
 
 - 配置前缀统一 `mealhub.*`，环境变量统一 `MEALHUB_*`；`application-dev.yml` 是可入库的占位符模板。
-- **禁止提交任何真实凭据**：JWT 密钥仅通过 `MEALHUB_JWT_ADMIN_SECRET_KEY` / `MEALHUB_JWT_USER_SECRET_KEY` 注入，HS256 要求至少 32 字节，`JwtProperties` 在启动时校验。
-- 数据库/Redis 密码通过环境变量或仓库外的 `application-local.yml` 提供；OSS、微信、百度地图密钥同理。
-- `application-local.yml` 只放在仓库外，已被 Git 忽略，并由 Maven 排除、不会打进 JAR；不要把真实值写入 `src/main/resources`。
+- **禁止提交任何真实凭据**：JWT 密钥通过 `MEALHUB_JWT_ADMIN_SECRET_KEY` / `MEALHUB_JWT_USER_SECRET_KEY` 或本地 `config/application-local.yml` 注入，HS256 要求至少 32 字节，`JwtProperties` 在启动时校验。
+- 数据库/Redis 密码通过环境变量或本地 `config/application-local.yml` 提供；OSS、微信、百度地图密钥同理。
+- 本地 `config/application-local.yml` 放在仓库根目录 `config/` 下，已被 `.gitignore` 排除，不会进入 Git，也不会进入 JAR；不要放入 `src/main/resources`。模板 `config/application-local.example.yml` 只保留占位符。
 - 数据库名为 `mealhub`；`db/schema.sql` 建库建表，`db/data.sql` 只导入 6 张无隐私演示表。演示管理员 `admin/123456`（MD5）仅用于本地，部署前必须修改。
 - 生产环境保持 `MEALHUB_WECHAT_MOCK_LOGIN=false`；当前支付/退款为模拟实现，不要误认为已接入真实微信支付。
 - JWT 有效期 2 小时且暂不支持吊销；不要记录 token、密码或密钥到日志。
@@ -68,7 +68,18 @@
 - 提交前检查 `git status`；不要提交 `target/`、`.idea/`、`*.iml`、`application-local.yml`、日志或任何密钥。
 - 不修改原始 `sky-take-out` 仓库；不把本仓库历史或文件复制回原项目。
 
-## 7. 协作方式
+## 7. API 文档维护（Postman / Apifox）
+
+- 每次新增业务接口，必须同步更新 Postman Collection；代码、测试结果、Collection 三者一起交付。
+- Collection 统一放在 `D:\develop\cangqiong-project\newApi`，不要复制进本仓库，也不要提交到 Git。
+- 每个业务阶段单独一个文件，命名如 `00-mealhub-existing-apis.postman_collection.json`、`01-employee-sms-login.postman_collection.json`、`02-coupon-management.postman_collection.json`。
+- 每个文件只维护本阶段新增或修改的接口，不重复收录历史接口；修改已有接口的路径、参数或认证方式时，必须同步更新对应文件。
+- 必须以最终实际实现的 Controller、DTO、VO、拦截器和业务逻辑为准，禁止按接口名称猜测参数。
+- 必须使用 Postman Collection v2.1 JSON，保证可直接导入 Apifox。
+- 认证方式沿用项目现状：B 端请求头 `token`，C 端请求头 `authentication`；不要改写成项目未使用的 Bearer Token。
+- Collection 中的 Token、账号、密码、用户 id 等使用变量占位，不写入真实隐私数据。
+
+## 8. 协作方式
 
 - 项目所有者是软件工程本科生，负责技术决策、业务理解、代码审查与最终验收；协作者负责代码执行、必要分析与测试。
 - 重要技术决策要解释原因与取舍；不要擅自扩大修改范围，不进行与当前任务无关的重构。
