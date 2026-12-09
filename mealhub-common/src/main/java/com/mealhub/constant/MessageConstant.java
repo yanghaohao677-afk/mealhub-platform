@@ -45,4 +45,12 @@ public class MessageConstant {
     public static final String SHOPPING_CART_CHANGED = "购物车数据已改变，请重新选择";
     public static final String UPLOAD_FILE_EMPTY = "上传文件为空";
     public static final String UPLOAD_FILE_TYPE_ERROR = "上传文件类型错误";
+    public static final String USER_NOT_FOUND = "用户不存在";
+    public static final String USER_BLACKLISTED = "用户已被拉黑";
+    public static final String USER_ALREADY_BLACKLISTED = "用户已被拉黑，请勿重复操作";
+    public static final String USER_NOT_BLACKLISTED = "用户未被拉黑";
+    public static final String USER_ID_INVALID = "用户id不合法";
+    public static final String BLACKLIST_REASON_REQUIRED = "拉黑原因不能为空";
+    public static final String BLACKLIST_REASON_TOO_LONG = "拉黑原因不能超过255个字符";
+    public static final String USER_STATUS_INVALID = "用户状态不合法";
 }
