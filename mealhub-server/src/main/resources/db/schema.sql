@@ -202,7 +202,12 @@ CREATE TABLE `user` (
   `id_number` varchar(18) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '身份证号',
   `avatar` varchar(500) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '头像',
   `create_time` datetime DEFAULT NULL,
-  PRIMARY KEY (`id`)
+  `status` tinyint NOT NULL DEFAULT '1' COMMENT '用户状态 1正常 0拉黑',
+  `blacklist_reason` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '拉黑原因',
+  `blacklist_time` datetime DEFAULT NULL COMMENT '拉黑时间',
+  `operator_id` bigint DEFAULT NULL COMMENT '执行拉黑操作的员工id',
+  PRIMARY KEY (`id`),
+  KEY `idx_user_status_create` (`status`,`create_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='用户信息';
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40103 SET TIME_ZONE=@OLD_TIME_ZONE */;

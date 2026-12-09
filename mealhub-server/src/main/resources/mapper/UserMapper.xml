@@ -4,7 +4,45 @@
 <mapper namespace="com.mealhub.mapper.UserMapper">
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        insert into user (openid, name, phone, sex, id_number, avatar, create_time)
-        values (#{openid}, #{name}, #{phone}, #{sex}, #{idNumber}, #{avatar}, #{createTime})
+        insert into user (openid, name, phone, sex, id_number, avatar, create_time, status)
+        values (#{openid}, #{name}, #{phone}, #{sex}, #{idNumber}, #{avatar}, #{createTime}, #{status})
     </insert>
+
+    <!-- 只查询用户管理需要的字段，避免把 openid、身份证号带入 VO 链路 -->
+    <select id="pageQuery" parameterType="com.mealhub.dto.UserPageQueryDTO"
+            resultType="com.mealhub.entity.User">
+        select id, name, phone, status, create_time,
+               blacklist_reason, blacklist_time, operator_id
+        from user
+        <where>
+            <if test="phone != null and phone != ''">
+                and phone like concat('%', #{phone}, '%')
+            </if>
+            <if test="status != null">
+                and status = #{status}
+            </if>
+        </where>
+        order by create_time desc, id desc
+    </select>
+
+    <!-- 条件更新保证并发下不会重复拉黑/重复解封 -->
+    <update id="updateBlacklist">
+        update user
+        set status = 0,
+            blacklist_reason = #{reason},
+            blacklist_time = now(),
+            operator_id = #{operatorId}
+        where id = #{id}
+          and status = 1
+    </update>
+
+    <update id="updateUnblacklist">
+        update user
+        set status = 1,
+            blacklist_reason = null,
+            blacklist_time = null,
+            operator_id = null
+        where id = #{id}
+          and status = 0
+    </update>
 </mapper>
