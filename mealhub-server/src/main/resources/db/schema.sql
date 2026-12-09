@@ -88,6 +88,7 @@ CREATE TABLE `employee` (
   `sex` varchar(2) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '性别',
   `id_number` varchar(18) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '身份证号',
   `status` int NOT NULL DEFAULT '1' COMMENT '状态 0:禁用，1:启用',
+  `is_admin` tinyint NOT NULL DEFAULT '0' COMMENT '0普通员工 1管理员',
   `create_time` datetime DEFAULT NULL COMMENT '创建时间',
   `update_time` datetime DEFAULT NULL COMMENT '更新时间',
   `create_user` bigint DEFAULT NULL COMMENT '创建人',

@@ -4,6 +4,7 @@ import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import com.github.pagehelper.Page;
 import com.github.pagehelper.PageHelper;
+import com.mealhub.cache.UserStatusCacheService;
 import com.mealhub.constant.MessageConstant;
 import com.mealhub.context.BaseContext;
 import com.mealhub.dto.UserLoginDTO;
@@ -11,8 +12,8 @@ import com.mealhub.dto.UserPageQueryDTO;
 import com.mealhub.entity.User;
 import com.mealhub.exception.BaseException;
 import com.mealhub.exception.LoginFailedException;
-import com.mealhub.exception.UserBlacklistedException;
 import com.mealhub.exception.UserNotFoundException;
+import com.mealhub.mapper.EmployeeMapper;
 import com.mealhub.mapper.UserMapper;
 import com.mealhub.properties.WeChatProperties;
 import com.mealhub.result.PageResult;
@@ -42,6 +43,10 @@ public class UserServiceImpl implements UserService {
     private WeChatProperties weChatProperties;
     @Autowired
     private UserMapper userMapper;
+    @Autowired
+    private EmployeeMapper employeeMapper;
+    @Autowired
+    private UserStatusCacheService userStatusCacheService;
 
     //本地开发/演示开关：未配置小程序 appid/secret 时置为 true，跳过调用微信服务
     @Value("${mealhub.wechat.mock-login:false}")
@@ -76,10 +81,8 @@ public class UserServiceImpl implements UserService {
             userMapper.insert(user);
         }
 
-        //黑名单用户不能重新登录；老数据 status 为空时按正常处理
-        if (User.BLACKLISTED.equals(user.getStatus())) {
-            throw new UserBlacklistedException(MessageConstant.USER_BLACKLISTED);
-        }
+        //登录也走同一套用户状态缓存；黑名单用户不能重新登录
+        userStatusCacheService.checkStatus(user.getId());
         return user;
     }
 
@@ -90,16 +93,8 @@ public class UserServiceImpl implements UserService {
      */
     @Override
     public void checkStatus(Long userId) {
-        if (userId == null) {
-            throw new UserNotFoundException(MessageConstant.USER_NOT_FOUND);
-        }
-        User user = userMapper.getById(userId);
-        if (user == null) {
-            throw new UserNotFoundException(MessageConstant.USER_NOT_FOUND);
-        }
-        if (User.BLACKLISTED.equals(user.getStatus())) {
-            throw new UserBlacklistedException(MessageConstant.USER_BLACKLISTED);
-        }
+        // 委托给缓存服务：缓存命中不查库，未命中/Redis异常时回退 MySQL
+        userStatusCacheService.checkStatus(userId);
     }
 
     /**
@@ -136,6 +131,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void blacklist(Long id, String reason) {
+        checkAdmin();
         validateUserId(id);
         String trimmedReason = reason == null ? null : reason.trim();
         if (trimmedReason == null || trimmedReason.isEmpty()) {
@@ -158,6 +154,8 @@ public class UserServiceImpl implements UserService {
             // 并发下可能已被其他管理员拉黑，按重复操作处理
             throw new BaseException(MessageConstant.USER_ALREADY_BLACKLISTED);
         }
+        // 数据库提交后再更新 Redis；更新失败由缓存服务标记强制回源
+        userStatusCacheService.updateAfterCommit(id, User.BLACKLISTED);
     }
 
     /**
@@ -168,6 +166,7 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public void unblacklist(Long id) {
+        checkAdmin();
         validateUserId(id);
         User user = userMapper.getById(id);
         if (user == null) {
@@ -181,6 +180,23 @@ public class UserServiceImpl implements UserService {
         if (affected == 0) {
             // 并发下可能已被其他管理员解封
             throw new BaseException(MessageConstant.USER_NOT_BLACKLISTED);
+        }
+        // 数据库提交后再更新 Redis；更新失败由缓存服务标记强制回源
+        userStatusCacheService.updateAfterCommit(id, User.NORMAL);
+    }
+
+    /**
+     * 校验当前登录员工是否为管理员。
+     * 管理员标识只从 JWT 中的 empId 查数据库，不接受任何请求参数。
+     */
+    private void checkAdmin() {
+        Long empId = BaseContext.getCurrentId();
+        if (empId == null) {
+            throw new BaseException(MessageConstant.NO_PERMISSION);
+        }
+        Integer adminFlag = employeeMapper.getAdminFlagById(empId);
+        if (!Integer.valueOf(1).equals(adminFlag)) {
+            throw new BaseException(MessageConstant.NO_PERMISSION);
         }
     }
 

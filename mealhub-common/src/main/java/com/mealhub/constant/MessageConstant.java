@@ -53,4 +53,5 @@ public class MessageConstant {
     public static final String BLACKLIST_REASON_REQUIRED = "拉黑原因不能为空";
     public static final String BLACKLIST_REASON_TOO_LONG = "拉黑原因不能超过255个字符";
     public static final String USER_STATUS_INVALID = "用户状态不合法";
+    public static final String NO_PERMISSION = "无权限操作，仅管理员可执行";
 }

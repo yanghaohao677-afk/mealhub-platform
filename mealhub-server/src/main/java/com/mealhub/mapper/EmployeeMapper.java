@@ -37,6 +37,15 @@ public interface EmployeeMapper {
     Employee getEmployeeById(Long empId);
 
     /**
+     * 只读取管理员标识，供拉黑/解封前做权限校验。
+     *
+     * @param empId 当前登录员工 id
+     * @return 1 管理员，0 普通员工；员工不存在返回 null
+     */
+    @Select("select is_admin from employee where id = #{empId}")
+    Integer getAdminFlagById(Long empId);
+
+    /**
      * 更新员工
      * @param employee
      */

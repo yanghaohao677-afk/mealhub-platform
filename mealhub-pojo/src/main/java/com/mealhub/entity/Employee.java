@@ -32,6 +32,9 @@ public class Employee implements Serializable {
 
     private Integer status;
 
+    //管理员标识：1 管理员，0 普通员工
+    private Integer isAdmin;
+
     //@JsonFormat(pattern = "yyyy-MM-dd HH:mm:ss")
     private LocalDateTime createTime;
 
