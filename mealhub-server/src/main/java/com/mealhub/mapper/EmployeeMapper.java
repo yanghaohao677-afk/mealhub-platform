@@ -21,6 +21,16 @@ public interface EmployeeMapper {
     Employee getByUsername(String username);
 
     /**
+     * 根据手机号查询员工，供短信验证码登录使用。
+     * 手机号必须有唯一索引，避免同一手机号命中多个员工。
+     *
+     * @param phone 员工手机号
+     * @return 员工，不存在返回 null
+     */
+    @Select("select * from employee where phone = #{phone}")
+    Employee getByPhone(String phone);
+
+    /**
      * 新增员工
      * @param employee
      */
