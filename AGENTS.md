@@ -5,7 +5,7 @@
 ## 1. 项目定位与边界
 
 - MealHub（食享生活）是餐饮点餐与运营管理的**后端服务**，提供管理端（B 端）`/admin/**` 与用户端（C 端）`/user/**` 两套 HTTP API。
-- 仓库不包含 Vue 管理端、微信小程序、Docker 配置或可运行的自动化测试；支付为模拟链路，微信登录支持 mock。
+- 仓库不包含 Vue 管理端、微信小程序或 Docker 配置；后端已有 JUnit 5/Mockito 单元测试，支付为模拟链路，微信登录支持 mock。
 - 项目基于黑马程序员《苍穹外卖》课程的需求、页面原型与示例数据二次实现，**不是从零独立研发**；来源与致谢见 README「项目来源与致谢」。
 - 原始项目 `D:\develop\cangqiong-project\sky-take-out` 仅作为历史来源：只读，**不得擅自扫描、修改、提交**，也不得把本仓库改动写回原项目。
 - 本仓库是 MealHub 的唯一工作环境；课程衍生内容的公开分发需项目所有者确认授权。
@@ -46,7 +46,7 @@
 - 保持现有 Swagger 注解与中文注释风格；新增业务需补充对应的 DTO/VO 与异常语义。
 - 新增或修改的类、接口、公开方法，以及并发、缓存、事务等特殊逻辑，必须写简短中文注释：说明用途、参数、边界和失败/降级策略；注释解释“为什么”，不要逐行复述代码。
 - 已知问题：`@AutoFill` 切点与实现包不匹配，审计字段自动填充未生效；不要依赖它，修复需单独立项。
-- 当前没有自动化测试，且 `.gitignore` 排除了 `**/test/` 与 `*Test.java`；新增测试需先经所有者同意调整忽略规则。
+- 已引入 `spring-boot-starter-test`（test scope），测试放在 `mealhub-server/src/test/java`；使用 JUnit 5 + Mockito，运行 `mvn test`。不要重新把测试目录加入 `.gitignore`。
 
 ## 5. 配置与安全约束
 
@@ -68,12 +68,17 @@
 - 提交前检查 `git status`；不要提交 `target/`、`.idea/`、`*.iml`、`application-local.yml`、日志或任何密钥。
 - 不修改原始 `sky-take-out` 仓库；不把本仓库历史或文件复制回原项目。
 
-## 7. API 文档维护（Postman / Apifox）
+## 7. API 文档维护（Postman / Apifox，B/C 端分开）
 
 - 每次新增业务接口，必须同步更新 Postman Collection；代码、测试结果、Collection 三者一起交付。
 - Collection 统一放在 `D:\develop\cangqiong-project\newApi`，不要复制进本仓库，也不要提交到 Git。
-- 每个业务阶段单独一个文件，命名如 `00-mealhub-existing-apis.postman_collection.json`、`01-employee-sms-login.postman_collection.json`、`02-coupon-management.postman_collection.json`。
-- 每个文件只维护本阶段新增或修改的接口，不重复收录历史接口；修改已有接口的路径、参数或认证方式时，必须同步更新对应文件。
+- 每个业务阶段必须分别生成 **B 端（管理端）** 和 **C 端（用户端）** 两个 Collection 文件；文件名必须明确带 `b-end` 或 `c-end`，禁止混在同一个文件。
+- 命名规范：`NN-mealhub-b-end-<业务>.postman_collection.json`、`NN-mealhub-c-end-<业务>.postman_collection.json`。当前基线为：
+  - `00-mealhub-b-end-existing-apis.postman_collection.json`
+  - `00-mealhub-c-end-existing-apis.postman_collection.json`
+  - 后续示例：`01-mealhub-b-end-employee-sms-login.postman_collection.json`、`01-mealhub-c-end-user-login.postman_collection.json`
+- 每个文件只维护对应端本阶段新增或修改的接口，不重复收录历史接口；修改已有接口的路径、参数或认证方式时，必须同步更新对应文件。
+- 某一端本阶段没有新增/变更接口时，该端 Collection 只保留说明，不把另一端的接口混入。
 - 必须以最终实际实现的 Controller、DTO、VO、拦截器和业务逻辑为准，禁止按接口名称猜测参数。
 - 必须使用 Postman Collection v2.1 JSON，保证可直接导入 Apifox。
 - 认证方式沿用项目现状：B 端请求头 `token`，C 端请求头 `authentication`；不要改写成项目未使用的 Bearer Token。
