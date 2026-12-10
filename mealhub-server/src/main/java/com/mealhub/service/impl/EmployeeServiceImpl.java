@@ -14,11 +14,13 @@ import com.mealhub.entity.Employee;
 import com.mealhub.enumeration.OperationType;
 import com.mealhub.exception.AccountLockedException;
 import com.mealhub.exception.AccountNotFoundException;
+import com.mealhub.exception.BaseException;
 import com.mealhub.exception.PasswordErrorException;
 import com.mealhub.exception.UsernameExistException;
 import com.mealhub.mapper.EmployeeMapper;
 import com.mealhub.result.PageResult;
 import com.mealhub.service.EmployeeService;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,10 +31,13 @@ import java.time.LocalDateTime;
 import static com.mealhub.constant.PasswordConstant.DEFAULT_PASSWORD;
 
 @Service
+@Slf4j
 public class EmployeeServiceImpl implements EmployeeService {
 
     @Autowired
     private EmployeeMapper employeeMapper;
+    @Autowired
+    private SmsCodeService smsCodeService;
 
     /**
      * 员工登录
@@ -68,6 +73,70 @@ public class EmployeeServiceImpl implements EmployeeService {
 
         //3、返回实体对象
         return employee;
+    }
+
+    /**
+     * 发送员工短信登录验证码。
+     *
+     * <p>手机号不存在或员工已禁用时不发送，也不暴露手机号是否绑定员工；
+     * 真正的发送、冷却和日上限由 SmsCodeService 负责。</p>
+     *
+     * @param phone 员工手机号
+     */
+    @Override
+    public void sendLoginCode(String phone) {
+        if (!isValidPhone(phone)) {
+            throw new BaseException(MessageConstant.PHONE_INVALID);
+        }
+
+        Employee employee = employeeMapper.getByPhone(phone);
+        if (employee == null || StatusConstant.DISABLE.equals(employee.getStatus())) {
+            log.warn("员工短信登录：手机号未绑定有效员工，跳过发送，phone={}", maskPhone(phone));
+            // 统一返回成功，避免手机号枚举；不写入验证码、不发送短信
+            return;
+        }
+        smsCodeService.sendCode(phone);
+    }
+
+    /**
+     * 短信验证码登录：先一次性消费验证码，再查询员工并检查状态。
+     * 不自动创建员工，也不查询 C 端 user 表。
+     *
+     * @param phone 员工手机号
+     * @param code  验证码
+     * @return 员工实体
+     */
+    @Override
+    public Employee loginByCode(String phone, String code) {
+        if (!isValidPhone(phone) || !isValidCode(code)) {
+            throw new BaseException(MessageConstant.SMS_LOGIN_FAILED);
+        }
+
+        smsCodeService.verifyAndConsume(phone, code);
+
+        Employee employee = employeeMapper.getByPhone(phone);
+        if (employee == null || StatusConstant.DISABLE.equals(employee.getStatus())) {
+            throw new BaseException(MessageConstant.SMS_LOGIN_FAILED);
+        }
+        return employee;
+    }
+
+    private boolean isValidPhone(String phone) {
+        return phone != null && phone.matches("^1[3-9]\\d{9}$");
+    }
+
+    private boolean isValidCode(String code) {
+        return code != null && code.matches("^\\d{6}$");
+    }
+
+    /**
+     * 日志中只保留手机号前 3 位和后 4 位。
+     */
+    private String maskPhone(String phone) {
+        if (phone == null || phone.length() < 7) {
+            return "****";
+        }
+        return phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4);
     }
 
     /**

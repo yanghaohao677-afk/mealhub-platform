@@ -17,6 +17,14 @@ mealhub:
     port: ${MEALHUB_REDIS_PORT:6379}
     password: ${MEALHUB_REDIS_PASSWORD:}
     database: ${MEALHUB_REDIS_DB:0}
+  sms:
+    # 生产必须为 false；本地开发在 config/application-local.yml 中显式开启
+    mock: ${MEALHUB_SMS_MOCK:false}
+    code-ttl-seconds: 300
+    send-interval-seconds: 60
+    daily-limit: 10
+    max-failures: 5
+    lock-seconds: 900
   wechat:
     mchid: ${MEALHUB_WECHAT_MCHID:}
     mchSerialNo: ${MEALHUB_WECHAT_MCH_SERIAL_NO:}

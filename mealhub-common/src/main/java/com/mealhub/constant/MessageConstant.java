@@ -54,4 +54,12 @@ public class MessageConstant {
     public static final String BLACKLIST_REASON_TOO_LONG = "拉黑原因不能超过255个字符";
     public static final String USER_STATUS_INVALID = "用户状态不合法";
     public static final String NO_PERMISSION = "无权限操作，仅管理员可执行";
+    public static final String PHONE_INVALID = "手机号格式不正确";
+    public static final String SMS_CODE_SEND_TOO_FREQUENT = "验证码发送过于频繁，请稍后再试";
+    public static final String SMS_CODE_DAILY_LIMIT = "今日验证码发送次数已达上限";
+    public static final String SMS_CODE_INVALID = "验证码错误或已过期";
+    public static final String SMS_CODE_ATTEMPT_LIMIT = "验证码错误次数过多，请稍后再试";
+    public static final String SMS_CODE_SEND_FAILED = "短信发送失败，请稍后重试";
+    public static final String SMS_SERVICE_UNAVAILABLE = "短信服务暂不可用，请联系管理员";
+    public static final String SMS_LOGIN_FAILED = "手机号或验证码错误";
 }

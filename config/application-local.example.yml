@@ -18,5 +18,13 @@ mealhub:
     # 至少 32 字节；仅本地使用
     admin-secret-key: <at-least-32-bytes-admin-secret>
     user-secret-key: <at-least-32-bytes-user-secret>
+  sms:
+    # 本地开发可开启日志 Mock；生产必须为 false 并接入真实短信服务
+    mock: true
+    code-ttl-seconds: 300
+    send-interval-seconds: 60
+    daily-limit: 10
+    max-failures: 5
+    lock-seconds: 900
   wechat:
     mock-login: true

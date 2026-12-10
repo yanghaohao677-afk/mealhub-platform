@@ -2,7 +2,9 @@ package com.mealhub.controller.admin;
 
 import com.mealhub.constant.JwtClaimsConstant;
 import com.mealhub.dto.EmployeeDTO;
+import com.mealhub.dto.EmployeeLoginByCodeDTO;
 import com.mealhub.dto.EmployeeLoginDTO;
+import com.mealhub.dto.EmployeeSendCodeDTO;
 import com.mealhub.dto.EmployeePageQueryDTO;
 import com.mealhub.dto.PasswordEditDTO;
 import com.mealhub.entity.Employee;
@@ -48,8 +50,47 @@ public class EmployeeController {
         log.info("员工登录：{}", employeeLoginDTO.getUsername());
 
         Employee employee = employeeService.login(employeeLoginDTO);
+        return Result.success(buildLoginVO(employee));
+    }
 
-        //登录成功后，生成jwt令牌
+    /**
+     * 发送 B 端员工短信验证码。
+     *
+     * @param dto 手机号
+     * @return 统一响应；不返回验证码本身
+     */
+    @PostMapping("/sendCode")
+    @ApiOperation(value = "发送员工短信验证码")
+    public Result<?> sendCode(@RequestBody EmployeeSendCodeDTO dto) {
+        log.info("发送员工短信验证码：phone={}", dto == null ? null : maskPhone(dto.getPhone()));
+        employeeService.sendLoginCode(dto == null ? null : dto.getPhone());
+        return Result.success();
+    }
+
+    /**
+     * 短信验证码登录，成功返回与密码登录相同结构的 JWT。
+     *
+     * @param dto 手机号和验证码
+     * @return 登录结果
+     */
+    @PostMapping("/loginByCode")
+    @ApiOperation(value = "员工短信验证码登录")
+    public Result<EmployeeLoginVO> loginByCode(@RequestBody EmployeeLoginByCodeDTO dto) {
+        log.info("员工短信验证码登录：phone={}", dto == null ? null : maskPhone(dto.getPhone()));
+        Employee employee = employeeService.loginByCode(
+                dto == null ? null : dto.getPhone(),
+                dto == null ? null : dto.getCode()
+        );
+        return Result.success(buildLoginVO(employee));
+    }
+
+    /**
+     * 复用密码登录的 JWT 生成逻辑，确保两种登录方式身份完全一致。
+     *
+     * @param employee 登录员工
+     * @return 与现有登录体系兼容的返回对象
+     */
+    private EmployeeLoginVO buildLoginVO(Employee employee) {
         Map<String, Object> claims = new HashMap<>();
         claims.put(JwtClaimsConstant.EMP_ID, employee.getId());
         String token = JwtUtil.createJWT(
@@ -57,14 +98,22 @@ public class EmployeeController {
                 jwtProperties.getAdminTtl(),
                 claims);
 
-        EmployeeLoginVO employeeLoginVO = EmployeeLoginVO.builder()
+        return EmployeeLoginVO.builder()
                 .id(employee.getId())
                 .userName(employee.getUsername())
                 .name(employee.getName())
                 .token(token)
                 .build();
+    }
 
-        return Result.success(employeeLoginVO);
+    /**
+     * 日志脱敏，避免完整手机号落盘。
+     */
+    private String maskPhone(String phone) {
+        if (phone == null || phone.length() < 7) {
+            return "****";
+        }
+        return phone.substring(0, 3) + "****" + phone.substring(phone.length() - 4);
     }
 
     /**

@@ -17,6 +17,23 @@ public interface EmployeeService {
     Employee login(EmployeeLoginDTO employeeLoginDTO);
 
     /**
+     * 发送 B 端员工短信验证码。
+     * 手机号不存在或员工被禁用时不发送、不创建账号，但接口仍返回统一成功响应。
+     *
+     * @param phone 员工手机号
+     */
+    void sendLoginCode(String phone);
+
+    /**
+     * 使用手机号和验证码登录，返回员工实体供 Controller 复用现有 JWT 生成逻辑。
+     *
+     * @param phone 员工手机号
+     * @param code  验证码
+     * @return 登录员工
+     */
+    Employee loginByCode(String phone, String code);
+
+    /**
      * 新增员工
      * @param employeeDTO
      */
