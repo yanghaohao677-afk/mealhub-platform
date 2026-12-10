@@ -2,8 +2,6 @@
 .idea
 *.iml
 *.class
-*Test.java
-**/test/
 
 # 本地真实配置与密钥文件，禁止入库
 # 注意: application-dev.yml 已净化为纯占位符模板，需要入库，故不在此排除
