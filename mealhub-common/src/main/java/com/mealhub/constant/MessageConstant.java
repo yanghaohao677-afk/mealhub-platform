@@ -62,4 +62,16 @@ public class MessageConstant {
     public static final String SMS_CODE_SEND_FAILED = "短信发送失败，请稍后重试";
     public static final String SMS_SERVICE_UNAVAILABLE = "短信服务暂不可用，请联系管理员";
     public static final String SMS_LOGIN_FAILED = "手机号或验证码错误";
+    public static final String COUPON_NOT_FOUND = "优惠券不存在";
+    public static final String COUPON_NOT_AVAILABLE = "优惠券不可领取或已领完";
+    public static final String COUPON_ALREADY_CLAIMED = "您已领取过该优惠券";
+    public static final String COUPON_SOLD_OUT = "优惠券已领完";
+    public static final String COUPON_NOT_STARTED = "优惠券尚未到使用时间";
+    public static final String COUPON_EXPIRED = "优惠券已过期";
+    public static final String COUPON_NOT_OWNED = "优惠券不存在或不属于当前用户";
+    public static final String COUPON_ALREADY_USED = "优惠券已被使用";
+    public static final String COUPON_THRESHOLD_NOT_MET = "订单金额未达到优惠券使用门槛";
+    public static final String COUPON_INVALID = "优惠券参数不合法";
+    public static final String COUPON_TIME_INVALID = "优惠券领取或使用时间不合法";
+    public static final String COUPON_STATUS_INVALID = "优惠券状态不合法";
 }

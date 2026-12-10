@@ -28,4 +28,6 @@ public class OrdersSubmitDTO implements Serializable {
     private Integer packAmount;
     //总金额
     private BigDecimal amount;
+    //使用的用户优惠券 id；为空则不使用优惠券
+    private Long userCouponId;
 }

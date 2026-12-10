@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mealhub.mapper.CouponMapper">
+
+    <insert id="insert" parameterType="com.mealhub.entity.Coupon" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO coupon
+        (name, description, discount_amount, min_amount, total_count, claimed_count,
+         claim_start_time, claim_end_time, use_start_time, use_end_time, status,
+         create_time, update_time, create_user, update_user)
+        VALUES
+        (#{name}, #{description}, #{discountAmount}, #{minAmount}, #{totalCount}, #{claimedCount},
+         #{claimStartTime}, #{claimEndTime}, #{useStartTime}, #{useEndTime}, #{status},
+         #{createTime}, #{updateTime}, #{createUser}, #{updateUser})
+    </insert>
+
+    <update id="update" parameterType="com.mealhub.entity.Coupon">
+        UPDATE coupon
+        <set>
+            <if test="name != null">name = #{name},</if>
+            <if test="description != null">description = #{description},</if>
+            <if test="discountAmount != null">discount_amount = #{discountAmount},</if>
+            <if test="minAmount != null">min_amount = #{minAmount},</if>
+            <if test="totalCount != null">total_count = #{totalCount},</if>
+            <if test="claimStartTime != null">claim_start_time = #{claimStartTime},</if>
+            <if test="claimEndTime != null">claim_end_time = #{claimEndTime},</if>
+            <if test="useStartTime != null">use_start_time = #{useStartTime},</if>
+            <if test="useEndTime != null">use_end_time = #{useEndTime},</if>
+            update_time = #{updateTime},
+            update_user = #{updateUser}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="getById" resultType="com.mealhub.entity.Coupon">
+        SELECT * FROM coupon WHERE id = #{id}
+    </select>
+
+    <select id="pageQuery" resultType="com.mealhub.entity.Coupon">
+        SELECT * FROM coupon
+        <where>
+            <if test="name != null and name != ''">
+                AND name LIKE CONCAT('%', #{name}, '%')
+            </if>
+            <if test="status != null">
+                AND status = #{status}
+            </if>
+        </where>
+        ORDER BY id DESC
+    </select>
+
+    <select id="listAvailable" resultType="com.mealhub.entity.Coupon">
+        SELECT c.*
+        FROM coupon c
+        WHERE c.status = 1
+          AND #{now} BETWEEN c.claim_start_time AND c.claim_end_time
+          AND c.use_end_time &gt; #{now}
+          AND (c.total_count = 0 OR c.claimed_count &lt; c.total_count)
+          AND NOT EXISTS (
+              SELECT 1 FROM user_coupon uc
+              WHERE uc.coupon_id = c.id AND uc.user_id = #{userId}
+          )
+        ORDER BY c.id DESC
+    </select>
+
+</mapper>

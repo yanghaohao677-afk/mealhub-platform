@@ -3,6 +3,7 @@ package com.mealhub.task;
 import com.mealhub.component.OrderTimeoutDelayQueue;
 import com.mealhub.entity.Orders;
 import com.mealhub.mapper.OrderMapper;
+import com.mealhub.service.CouponService;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -23,6 +24,8 @@ public class OrderTask {
     private OrderMapper orderMapper;
     @Autowired
     private OrderTimeoutDelayQueue orderTimeoutDelayQueue;
+    @Autowired
+    private CouponService couponService;
 
     /**
      * 消费延迟队列：每 5 秒捞一次"已到期仍未支付"的订单，用 CAS 取消。
@@ -36,6 +39,7 @@ public class OrderTask {
             int affected = orderMapper.cancelIfMatch(orderId, List.of(Orders.PENDING_PAYMENT),
                     "订单超时未支付，系统自动取消", LocalDateTime.now());
             if (affected > 0) {
+                couponService.restoreByOrderId(orderId);
                 log.info("延迟队列自动取消超时订单，orderId={}", orderId);
             }
         }
@@ -54,8 +58,11 @@ public class OrderTask {
         List<Orders> ordersList = orderMapper.getByStatusAndOrderTime(Orders.PENDING_PAYMENT, time);
         if(ordersList != null && ordersList.size() > 0){
             ordersList.forEach(orders -> {
-                orderMapper.cancelIfMatch(orders.getId(), List.of(Orders.PENDING_PAYMENT),
+                int affected = orderMapper.cancelIfMatch(orders.getId(), List.of(Orders.PENDING_PAYMENT),
                         "订单超时未支付，系统自动取消", LocalDateTime.now());
+                if (affected > 0) {
+                    couponService.restoreByOrderId(orders.getId());
+                }
             });
         }
     }

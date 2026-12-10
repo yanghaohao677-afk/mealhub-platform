@@ -17,11 +17,13 @@ import com.mealhub.mapper.OrderMapper;
 import com.mealhub.mapper.ShoppingCartMapper;
 import com.mealhub.mapper.UserMapper;
 import com.mealhub.result.PageResult;
+import com.mealhub.service.CouponService;
 import com.mealhub.service.OrderService;
 import com.mealhub.service.ShoppingCartService;
 import com.mealhub.utils.HttpClientUtil;
 import com.mealhub.utils.OrderNoGenerator;
 import com.mealhub.utils.WeChatPayUtil;
+import com.mealhub.vo.CouponDiscountVO;
 import com.mealhub.vo.OrderPaymentVO;
 import com.mealhub.vo.OrderStatisticsVO;
 import com.mealhub.vo.OrderSubmitVO;
@@ -68,6 +70,8 @@ public class OrderServiceImpl implements OrderService {
     private OrderService self;
     @Autowired
     private OrderTimeoutDelayQueue orderTimeoutDelayQueue;
+    @Autowired
+    private CouponService couponService;
     @Autowired
     private WebSocketServer webSocketServer;
     @Value("${mealhub.shop.address}")
@@ -133,7 +137,19 @@ public class OrderServiceImpl implements OrderService {
         if (orders.getPackAmount() != null && orders.getPackAmount() > 0) {
             totalAmount = totalAmount.add(BigDecimal.valueOf(orders.getPackAmount()));
         }
-        orders.setAmount(totalAmount);
+
+        //优惠券只做金额校验和抵扣试算；真正的占用在 saveOrder 事务内条件更新
+        BigDecimal originalAmount = totalAmount;
+        BigDecimal discountAmount = BigDecimal.ZERO;
+        Long userCouponId = ordersSubmitDTO.getUserCouponId();
+        if (userCouponId != null) {
+            CouponDiscountVO couponDiscount = couponService.validateForOrder(userId, userCouponId, originalAmount);
+            discountAmount = couponDiscount.getDiscountAmount();
+        }
+        orders.setOriginalAmount(originalAmount);
+        orders.setDiscountAmount(discountAmount);
+        orders.setUserCouponId(userCouponId);
+        orders.setAmount(originalAmount.subtract(discountAmount).max(BigDecimal.ZERO));
 
         //购物车内容全部加入到订单明细表（必须在 insert 之后，才能拿到 orders.getId()）
         List<OrderDetail> orderDetailList = new ArrayList<>();
@@ -173,6 +189,9 @@ public class OrderServiceImpl implements OrderService {
         //新增订单信息（执行后 orders.getId() 被自增主键回填）
         orderMapper.insert(orders);
 
+        //同一事务内原子占用优惠券；失败会回滚订单、明细和购物车删除
+        couponService.useForOrder(userId, orders.getUserCouponId(), orders.getId());
+
         //拿到自增主键后回填 orderId
         orderDetailList.forEach(detail -> detail.setOrderId(orders.getId()));
         orderMapper.insertOrderDetails(orderDetailList);
@@ -182,6 +201,8 @@ public class OrderServiceImpl implements OrderService {
                 .id(orders.getId())
                 .orderNumber(orders.getNumber())
                 .orderAmount(orders.getAmount())
+                .originalAmount(orders.getOriginalAmount())
+                .discountAmount(orders.getDiscountAmount())
                 .orderTime(orders.getOrderTime())
                 .build();
     }
@@ -348,6 +369,8 @@ public class OrderServiceImpl implements OrderService {
             //状态不在白名单，或已被并发请求抢先改变（重复取消、取消与接单竞态等）
             throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
         }
+        //订单成功取消后恢复其占用的优惠券（幂等；未过期恢复未使用，已过期标记过期）
+        couponService.restoreByOrderId(id);
         //取消成功，从延迟队列移除，避免到期后再被消费一次
         orderTimeoutDelayQueue.remove(id);
     }
@@ -475,6 +498,8 @@ public class OrderServiceImpl implements OrderService {
         if (affected == 0) {
             throw new OrderBusinessException(MessageConstant.ORDER_STATUS_ERROR);
         }
+        //拒单会取消已支付订单，优惠券按取消规则恢复
+        couponService.restoreByOrderId(ordersRejectionDTO.getId());
     }
 
     /**

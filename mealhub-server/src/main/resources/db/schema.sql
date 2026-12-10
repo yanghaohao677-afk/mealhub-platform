@@ -126,6 +126,9 @@ CREATE TABLE `orders` (
   `pay_method` int NOT NULL DEFAULT '1' COMMENT '支付方式 1微信,2支付宝',
   `pay_status` tinyint NOT NULL DEFAULT '0' COMMENT '支付状态 0未支付 1已支付 2退款',
   `amount` decimal(10,2) NOT NULL COMMENT '实收金额',
+  `original_amount` decimal(10,2) DEFAULT NULL COMMENT '优惠前金额',
+  `discount_amount` decimal(10,2) NOT NULL DEFAULT '0.00' COMMENT '优惠券抵扣金额',
+  `user_coupon_id` bigint DEFAULT NULL COMMENT '使用的用户优惠券id',
   `remark` varchar(100) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '备注',
   `phone` varchar(11) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '手机号',
   `address` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '地址',
@@ -142,7 +145,8 @@ CREATE TABLE `orders` (
   `tableware_status` tinyint(1) NOT NULL DEFAULT '1' COMMENT '餐具数量状态  1按餐量提供  0选择具体数量',
   PRIMARY KEY (`id`),
   UNIQUE KEY `uk_number` (`number`),
-  KEY `idx_status_order_time` (`status`,`order_time`)
+  KEY `idx_status_order_time` (`status`,`order_time`),
+  KEY `idx_orders_user_coupon` (`user_coupon_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='订单表';
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
@@ -192,6 +196,50 @@ CREATE TABLE `shopping_cart` (
   UNIQUE KEY `uk_user_dish_flavor` (`user_id`,`dish_id`,`dish_flavor`),
   UNIQUE KEY `uk_user_setmeal` (`user_id`,`setmeal_id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='购物车';
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `coupon` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '优惠券名称',
+  `description` varchar(255) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin DEFAULT NULL COMMENT '说明',
+  `discount_amount` decimal(10,2) NOT NULL COMMENT '固定抵扣金额',
+  `min_amount` decimal(10,2) NOT NULL DEFAULT '0.00' COMMENT '使用门槛',
+  `total_count` int NOT NULL DEFAULT '0' COMMENT '发放总量，0不限量',
+  `claimed_count` int NOT NULL DEFAULT '0' COMMENT '已领取数量',
+  `claim_start_time` datetime NOT NULL COMMENT '领取开始时间',
+  `claim_end_time` datetime NOT NULL COMMENT '领取结束时间',
+  `use_start_time` datetime NOT NULL COMMENT '使用开始时间',
+  `use_end_time` datetime NOT NULL COMMENT '使用结束时间',
+  `status` tinyint NOT NULL DEFAULT '0' COMMENT '0下架 1上架',
+  `create_time` datetime DEFAULT NULL,
+  `update_time` datetime DEFAULT NULL,
+  `create_user` bigint DEFAULT NULL,
+  `update_user` bigint DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  KEY `idx_coupon_status_claim` (`status`,`claim_start_time`,`claim_end_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='优惠券模板';
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `user_coupon` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `user_id` bigint NOT NULL COMMENT '用户id',
+  `coupon_id` bigint NOT NULL COMMENT '优惠券模板id',
+  `coupon_name` varchar(64) CHARACTER SET utf8mb4 COLLATE utf8mb4_bin NOT NULL COMMENT '领取时券名称快照',
+  `discount_amount` decimal(10,2) NOT NULL COMMENT '领取时抵扣金额快照',
+  `min_amount` decimal(10,2) NOT NULL COMMENT '领取时门槛快照',
+  `use_start_time` datetime NOT NULL COMMENT '使用开始时间',
+  `expire_time` datetime NOT NULL COMMENT '过期时间',
+  `receive_time` datetime NOT NULL COMMENT '领取时间',
+  `status` tinyint NOT NULL DEFAULT '1' COMMENT '1未使用 2已使用 3已过期',
+  `use_time` datetime DEFAULT NULL COMMENT '使用时间',
+  `order_id` bigint DEFAULT NULL COMMENT '使用订单id',
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_user_coupon` (`user_id`,`coupon_id`),
+  KEY `idx_user_coupon_user_status` (`user_id`,`status`),
+  KEY `idx_user_coupon_order` (`order_id`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='用户优惠券';
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;

@@ -68,6 +68,15 @@ public class Orders implements Serializable {
     //实收金额
     private BigDecimal amount;
 
+    //优惠前金额
+    private BigDecimal originalAmount;
+
+    //优惠券抵扣金额
+    private BigDecimal discountAmount;
+
+    //使用的用户优惠券 id
+    private Long userCouponId;
+
     //备注
     private String remark;
 
