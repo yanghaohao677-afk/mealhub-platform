@@ -57,4 +57,10 @@ public interface CouponMapper {
             "and use_end_time > #{now} " +
             "and (total_count = 0 or claimed_count < total_count)")
     int claimStock(@Param("id") Long id, @Param("now") LocalDateTime now);
+
+    /**
+     * 将优惠券标记为秒杀券，普通领取接口不再允许领取。
+     */
+    @Update("update coupon set is_seckill = 1, update_time = now() where id = #{id}")
+    int markSeckill(@Param("id") Long id);
 }

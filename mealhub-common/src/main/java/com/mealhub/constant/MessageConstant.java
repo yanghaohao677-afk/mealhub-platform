@@ -74,4 +74,11 @@ public class MessageConstant {
     public static final String COUPON_INVALID = "优惠券参数不合法";
     public static final String COUPON_TIME_INVALID = "优惠券领取或使用时间不合法";
     public static final String COUPON_STATUS_INVALID = "优惠券状态不合法";
+    public static final String SECKILL_NOT_FOUND = "秒杀活动不存在";
+    public static final String SECKILL_NOT_AVAILABLE = "秒杀活动未开始或已结束";
+    public static final String SECKILL_SOLD_OUT = "秒杀库存不足";
+    public static final String SECKILL_DUPLICATE = "您已参与过该秒杀活动";
+    public static final String SECKILL_REDIS_UNAVAILABLE = "秒杀服务暂不可用，请稍后重试";
+    public static final String SECKILL_STOCK_INVALID = "秒杀活动库存不合法";
+    public static final String SECKILL_COUPON_INVALID = "秒杀关联的优惠券不合法";
 }

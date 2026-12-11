@@ -212,6 +212,7 @@ CREATE TABLE `coupon` (
   `use_start_time` datetime NOT NULL COMMENT '使用开始时间',
   `use_end_time` datetime NOT NULL COMMENT '使用结束时间',
   `status` tinyint NOT NULL DEFAULT '0' COMMENT '0下架 1上架',
+  `is_seckill` tinyint NOT NULL DEFAULT '0' COMMENT '0普通券 1秒杀券',
   `create_time` datetime DEFAULT NULL,
   `update_time` datetime DEFAULT NULL,
   `create_user` bigint DEFAULT NULL,
@@ -219,6 +220,25 @@ CREATE TABLE `coupon` (
   PRIMARY KEY (`id`),
   KEY `idx_coupon_status_claim` (`status`,`claim_start_time`,`claim_end_time`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='优惠券模板';
+/*!40101 SET character_set_client = @saved_cs_client */;
+/*!40101 SET @saved_cs_client     = @@character_set_client */;
+/*!50503 SET character_set_client = utf8mb4 */;
+CREATE TABLE `seckill_activity` (
+  `id` bigint NOT NULL AUTO_INCREMENT COMMENT '主键',
+  `coupon_id` bigint NOT NULL COMMENT '优惠券模板id',
+  `start_time` datetime NOT NULL COMMENT '秒杀开始时间',
+  `end_time` datetime NOT NULL COMMENT '秒杀结束时间',
+  `total_stock` int NOT NULL COMMENT '总库存',
+  `available_stock` int NOT NULL COMMENT '数据库剩余库存',
+  `status` tinyint NOT NULL DEFAULT '0' COMMENT '0草稿 1进行中',
+  `create_time` datetime DEFAULT NULL,
+  `update_time` datetime DEFAULT NULL,
+  `create_user` bigint DEFAULT NULL,
+  `update_user` bigint DEFAULT NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_seckill_coupon` (`coupon_id`),
+  KEY `idx_seckill_status_time` (`status`,`start_time`,`end_time`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_bin COMMENT='秒杀优惠券活动';
 /*!40101 SET character_set_client = @saved_cs_client */;
 /*!40101 SET @saved_cs_client     = @@character_set_client */;
 /*!50503 SET character_set_client = utf8mb4 */;

@@ -55,6 +55,9 @@ public class Coupon implements Serializable {
 
     private Integer status;
 
+    /** 1 表示该券用于秒杀活动，普通领取接口不再允许领取 */
+    private Integer isSeckill;
+
     private LocalDateTime createTime;
 
     private LocalDateTime updateTime;

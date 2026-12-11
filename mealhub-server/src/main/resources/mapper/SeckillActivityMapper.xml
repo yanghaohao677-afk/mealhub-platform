@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.mealhub.mapper.SeckillActivityMapper">
+
+    <insert id="insert" parameterType="com.mealhub.entity.SeckillActivity" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO seckill_activity
+        (coupon_id, start_time, end_time, total_stock, available_stock, status,
+         create_time, update_time, create_user, update_user)
+        VALUES
+        (#{couponId}, #{startTime}, #{endTime}, #{totalStock}, #{availableStock}, #{status},
+         #{createTime}, #{updateTime}, #{createUser}, #{updateUser})
+    </insert>
+
+    <update id="update" parameterType="com.mealhub.entity.SeckillActivity">
+        UPDATE seckill_activity
+        <set>
+            <if test="startTime != null">start_time = #{startTime},</if>
+            <if test="endTime != null">end_time = #{endTime},</if>
+            <if test="totalStock != null">total_stock = #{totalStock},</if>
+            <if test="availableStock != null">available_stock = #{availableStock},</if>
+            update_time = #{updateTime},
+            update_user = #{updateUser}
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <select id="pageQuery" resultType="com.mealhub.vo.SeckillActivityVO">
+        SELECT sa.id, sa.coupon_id, c.name AS coupon_name,
+               c.discount_amount, c.min_amount, c.use_start_time, c.use_end_time,
+               sa.start_time, sa.end_time, sa.total_stock, sa.available_stock,
+               sa.status, sa.create_time, sa.update_time
+        FROM seckill_activity sa
+        JOIN coupon c ON c.id = sa.coupon_id
+        <where>
+            <if test="status != null">
+                AND sa.status = #{status}
+            </if>
+        </where>
+        ORDER BY sa.id DESC
+    </select>
+
+    <select id="getVOById" resultType="com.mealhub.vo.SeckillActivityVO">
+        SELECT sa.id, sa.coupon_id, c.name AS coupon_name,
+               c.discount_amount, c.min_amount, c.use_start_time, c.use_end_time,
+               sa.start_time, sa.end_time, sa.total_stock, sa.available_stock,
+               sa.status, sa.create_time, sa.update_time
+        FROM seckill_activity sa
+        JOIN coupon c ON c.id = sa.coupon_id
+        WHERE sa.id = #{id}
+    </select>
+
+    <select id="listActive" resultType="com.mealhub.vo.SeckillActivityVO">
+        SELECT sa.id, sa.coupon_id, c.name AS coupon_name,
+               c.discount_amount, c.min_amount, c.use_start_time, c.use_end_time,
+               sa.start_time, sa.end_time, sa.total_stock, sa.available_stock,
+               sa.status, sa.create_time, sa.update_time
+        FROM seckill_activity sa
+        JOIN coupon c ON c.id = sa.coupon_id
+        WHERE sa.status = 1
+          AND sa.start_time &lt;= #{now}
+          AND sa.end_time &gt; #{now}
+        ORDER BY sa.start_time ASC
+    </select>
+
+</mapper>

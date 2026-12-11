@@ -53,6 +53,7 @@
         SELECT c.*
         FROM coupon c
         WHERE c.status = 1
+          AND c.is_seckill = 0
           AND #{now} BETWEEN c.claim_start_time AND c.claim_end_time
           AND c.use_end_time &gt; #{now}
           AND (c.total_count = 0 OR c.claimed_count &lt; c.total_count)

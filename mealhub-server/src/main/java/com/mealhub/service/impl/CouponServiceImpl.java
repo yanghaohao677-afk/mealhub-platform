@@ -62,6 +62,7 @@ public class CouponServiceImpl implements CouponService {
         coupon.setTotalCount(couponDTO.getTotalCount() == null ? 0 : couponDTO.getTotalCount());
         coupon.setClaimedCount(0);
         coupon.setStatus(Coupon.OFF);
+        coupon.setIsSeckill(0);
         coupon.setCreateTime(now);
         coupon.setUpdateTime(now);
         coupon.setCreateUser(userId);
@@ -159,7 +160,8 @@ public class CouponServiceImpl implements CouponService {
         Long userId = currentUserId();
         LocalDateTime now = LocalDateTime.now();
         Coupon coupon = couponMapper.getById(couponId);
-        if (coupon == null || !Coupon.ON.equals(coupon.getStatus())) {
+        if (coupon == null || !Coupon.ON.equals(coupon.getStatus())
+                || Integer.valueOf(1).equals(coupon.getIsSeckill())) {
             throw new BaseException(MessageConstant.COUPON_NOT_AVAILABLE);
         }
         if (now.isBefore(coupon.getClaimStartTime()) || now.isAfter(coupon.getClaimEndTime())) {
